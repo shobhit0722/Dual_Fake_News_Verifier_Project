@@ -1,0 +1,15 @@
+{
+  "best_model": "logistic_regression",
+  "best_accuracy": 0.9983296213808464,
+  "all_results": {
+    "logistic_regression": {
+      "accuracy": 0.9893095768374165
+    },
+    "random_forest": {
+      "accuracy": 0.9983296213808464
+    },
+    "svm": {
+      "accuracy": 0.995879732739421
+    }
+  }
+}

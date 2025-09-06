@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "cd frontend && npm run build"
+    },
+    {
+      "label": "start",
+      "type": "shell",
+      "command": "cd frontend && npm run start"
+    },
+    {
+      "label": "lint",
+      "type": "shell",
+      "command": "cd frontend && npm run lint"
+    },
+    {
+      "label": "dev",
+      "type": "shell",
+      "command": "cd frontend && npm run dev"
+    }
+  ]
+}
