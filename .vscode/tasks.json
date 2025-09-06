@@ -19,7 +19,8 @@
     {
       "label": "dev",
       "type": "shell",
-      "command": "cd frontend && npm run dev"
+      "command": "cd frontend && npm run dev",
+      "problemMatcher": []
     }
   ]
 }
