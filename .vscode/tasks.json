@@ -21,6 +21,12 @@
       "type": "shell",
       "command": "cd frontend && npm run dev",
       "problemMatcher": []
+    },
+    {
+      "label": "start-ml-backend",
+      "type": "shell",
+      "command": "cd ml-backend && python app/app.py",
+      "problemMatcher": []
     }
   ]
 }

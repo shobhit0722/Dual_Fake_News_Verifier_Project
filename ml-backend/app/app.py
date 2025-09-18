@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
@@ -243,6 +243,17 @@ async def health_check():
     """Health check endpoint"""
     return {"status": "healthy", "classifier": "rule-based"}
 
+@app.post("/validate-news")
+async def validate_news(news: NewsRequest):
+    # Replace with your AI model inference logic
+    result = {
+        "is_real": True,
+        "confidence": 0.92,
+        "explanation": "The article matches credible sources."
+    }
+    return result
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
+

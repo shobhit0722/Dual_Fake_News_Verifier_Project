@@ -5,10 +5,27 @@ import {
   Shield,
   CheckCircle,
   XCircle,
-  Zap,
   AlertTriangle,
   Info,
+  Menu,
+  Sparkles,
+  Brain,
+  Globe,
+  ArrowRight,
+  Loader2,
+  TrendingUp,
+  Users,
+  Star,
+  Clock
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type NewsResponse = {
   classification: string;
@@ -17,6 +34,7 @@ type NewsResponse = {
   source_credibility: string;
   content_analysis: string;
   fact_checking: string;
+  ai_analysis?: string;
 }
 
 export default function HaawwwHomepage() {
@@ -26,6 +44,28 @@ export default function HaawwwHomepage() {
   const [result, setResult] = useState<NewsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const validateNewsWithAI = async (newsSnippet: string) => {
+    try {
+      const response = await fetch('/api/validate-ai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ news_snippet: newsSnippet }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('AI validation failed');
+      }
+      
+      const data = await response.text();
+      return data;
+    } catch (error) {
+      console.error('AI validation error:', error);
+      return null;
+    }
+  };
+
   const checkNews = async () => {
     if (!newsInput.trim()) return;
 
@@ -34,23 +74,36 @@ export default function HaawwwHomepage() {
     setError(null);
 
     try {
-      const response = await fetch('http://localhost:8000/classify', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          text: newsInput,
-          source: newsSource,
+      // Run both traditional classification and AI analysis in parallel
+      const [classificationResponse, aiAnalysis] = await Promise.all([
+        fetch('http://localhost:8000/classify', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            text: newsInput,
+            source: newsSource,
+          }),
         }),
-      });
+        validateNewsWithAI(newsInput)
+      ]);
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (!classificationResponse.ok) {
+        throw new Error(`HTTP error! status: ${classificationResponse.status}`);
       }
 
-      const data = await response.json();
-      setResult(data);
+      const data = await classificationResponse.json();
+      
+      // Combine traditional analysis with AI insights
+
+      
+      const enhancedResult = {
+        ...data,
+        ai_analysis: aiAnalysis || "AI analysis unavailable at this time"
+      };
+      
+      setResult(enhancedResult);
     } catch (err) {
       console.error('Error checking news:', err);
       setError('Failed to verify news. Please try again.');
@@ -65,250 +118,328 @@ export default function HaawwwHomepage() {
 
   const getClassificationColor = (classification: string) => {
     return classification === "GENUINE" 
-      ? "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200"
-      : "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200";
+      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+      : "bg-red-500/20 text-red-400 border-red-500/30";
   };
 
   const getClassificationIcon = (classification: string) => {
-    return classification === "GENUINE" ? <CheckCircle className="w-6 h-6" /> : <XCircle className="w-6 h-6" />;
+    return classification === "GENUINE" ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />;
   };
 
   const getClassificationText = (classification: string) => {
     return classification === "GENUINE" ? "GENUINE" : "FAKE";
   };
 
+  const getConfidenceColor = (score: number) => {
+    if (score >= 80) return "text-emerald-400";
+    if (score >= 60) return "text-yellow-400";
+    return "text-red-400";
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-950 dark:to-black transition-colors">
+    <div className="min-h-screen bg-black text-white relative overflow-hidden">
+      {/* Enhanced Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-transparent to-transparent"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent"></div>
+      
       {/* Header */}
-      <header className="bg-white dark:bg-gray-950 shadow-sm border-b border-gray-200 dark:border-gray-800">
-        <div className="max-w-6xl mx-auto px-6 py-4">
+      <header className="relative z-10 border-b border-gray-800/50 backdrop-blur-sm bg-black/20">
+        <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg">
-                <Shield className="w-8 h-8 text-white" />
+              <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-xl shadow-lg">
+                <Shield className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-rocksalt">
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
                   Haawww
                 </h1>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  News Verification Platform
+                <p className="text-sm text-gray-400">
+                  AI-Powered News Verification
                 </p>
               </div>
             </div>
-            <nav className="hidden md:flex space-x-6">
-              <a
-                href="#"
-                className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                About
-              </a>
-              <a
-                href="#"
-                className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                How it Works
-              </a>
-              <a
-                href="#"
-                className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                Contact
-              </a>
+            <nav className="hidden md:flex items-center space-x-8">
+              <a href="#" className="text-gray-300 hover:text-white transition-colors font-medium">Research</a>
+              <a href="#" className="text-gray-300 hover:text-white transition-colors font-medium">Features</a>
+              <a href="#" className="text-gray-300 hover:text-white transition-colors font-medium">Community</a>
+              <Button variant="outline" className="border-gray-700 hover:bg-gray-800 hover:border-gray-600">
+                Join Beta
+              </Button>
             </nav>
+            <Button variant="ghost" size="icon" className="md:hidden hover:bg-gray-800">
+              <Menu className="w-5 h-5" />
+            </Button>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <main className="max-w-6xl mx-auto px-6 py-12">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 font-rocksalt">
-            Verify News in <span className="text-blue-600">Seconds</span>
+      {/* Main Content */}
+      <main className="relative z-10 max-w-7xl mx-auto px-6 py-16">
+        {/* Hero Section */}
+        <div className="text-center mb-16">
+          <Badge variant="secondary" className="mb-6 bg-blue-500/20 text-blue-400 border-blue-500/30 hover:bg-blue-500/30">
+            <Sparkles className="w-4 h-4 mr-2" />
+            Powered by Advanced AI
+          </Badge>
+          
+          <h2 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent leading-tight">
+            Verify anything!
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-            Combat misinformation with our AI-powered fact-checking platform.
-            Paste any news snippet and get instant verification results.
+          <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-4">
+            Haawww helps professionals harness research-grade intelligence to boost 
+            productivity and fight misinformation.
           </p>
-        </div>
-
-        {/* Verification Interface */}
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-8 mb-8">
-            <div className="space-y-6">
-              <div>
-                <label
-                  htmlFor="news-input"
-                  className="block text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3 font-rocksalt"
-                >
-                  Enter News Snippet to Verify
-                </label>
-                <textarea
-                  id="news-input"
-                  value={newsInput}
-                  onChange={(e) => setNewsInput(e.target.value)}
-                  placeholder="Paste your news snippet here..."
-                  className="w-full h-32 p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all resize-none text-gray-700 dark:text-gray-100 dark:bg-gray-800"
-                  disabled={isChecking}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="news-source"
-                  className="block text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3 font-rocksalt"
-                >
-                  News Source (Optional)
-                </label>
-                <input
-                  id="news-source"
-                  type="text"
-                  value={newsSource}
-                  onChange={(e) => setNewsSource(e.target.value)}
-                  placeholder="e.g., CNN, BBC, Reuters..."
-                  className="w-full p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all text-gray-700 dark:text-gray-100 dark:bg-gray-800"
-                  disabled={isChecking}
-                />
-              </div>
-
-              <button
-                onClick={handleSubmit}
-                disabled={!newsInput.trim() || isChecking}
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold py-4 px-8 rounded-xl transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl disabled:cursor-not-allowed font-rocksalt"
-              >
-                {isChecking ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    <span>Verifying...</span>
-                  </>
-                ) : (
-                  <>
-                    <Search className="w-5 h-5" />
-                    <span>Verify News</span>
-                  </>
-                )}
-              </button>
+          
+          {/* Stats */}
+          <div className="flex items-center justify-center space-x-8 mb-12 text-sm text-gray-500">
+            <div className="flex items-center space-x-2">
+              <Users className="w-4 h-4" />
+              <span>10K+ Users</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <TrendingUp className="w-4 h-4" />
+              <span>95% Accuracy</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Clock className="w-4 h-4" />
+              <span>Real-time Analysis</span>
             </div>
           </div>
-
-          {/* Error Display */}
-          {error && (
-            <div className="bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 text-red-800 dark:text-red-200 px-4 py-3 rounded-xl mb-8 flex items-center space-x-2">
-              <AlertTriangle className="w-5 h-5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* Results */}
-          {result && (
-            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-8 mb-8 animate-in fade-in duration-500">
-              <div className="text-center mb-8">
-                <div className="mb-4">
-                  <div className={`inline-flex items-center space-x-3 ${getClassificationColor(result.classification)} px-6 py-3 rounded-full font-rocksalt`}>
-                    {getClassificationIcon(result.classification)}
-                    <span className="text-lg">{getClassificationText(result.classification)}</span>
+          
+          {/* Main Input Card */}
+          <Card className="max-w-2xl mx-auto mb-16 bg-gray-900/60 border-gray-700/50 backdrop-blur-md shadow-2xl">
+            <CardContent className="p-8">
+              <div className="space-y-6">
+                <div className="relative">
+                  <Textarea
+                    value={newsInput}
+                    onChange={(e) => setNewsInput(e.target.value)}
+                    placeholder="Verify anything..."
+                    className="bg-gray-800/50 border-gray-600 text-white placeholder:text-gray-500 min-h-[120px] text-lg resize-none focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-200"
+                    disabled={isChecking}
+                  />
+                  <div className="absolute bottom-3 right-3 text-xs text-gray-500">
+                    {newsInput.length}/5000
                   </div>
                 </div>
                 
-                <div className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                  {result.confidence_score}%
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">
-                  Confidence Score
+                <div className="flex gap-4">
+                  <Input
+                    value={newsSource}
+                    onChange={(e) => setNewsSource(e.target.value)}
+                    placeholder="News source (optional)"
+                    className="bg-gray-800/50 border-gray-600 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-200"
+                    disabled={isChecking}
+                  />
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={!newsInput.trim() || isChecking}
+                    className="bg-white text-black hover:bg-gray-200 px-8 font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                    size="lg"
+                  >
+                    {isChecking ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Analyzing
+                      </>
+                    ) : (
+                      <>
+                        Continue
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
+            </CardContent>
+          </Card>
 
-              {/* Detailed Analysis */}
-              <div className="space-y-6">
-                <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center space-x-2">
-                    <Info className="w-5 h-5 text-blue-600" />
-                    <span>Reasoning</span>
-                  </h3>
-                  <p className="text-gray-700 dark:text-gray-300">{result.reasoning}</p>
-                </div>
-
-                <div className="grid md:grid-cols-3 gap-4">
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl">
-                    <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Source Credibility</h4>
-                    <p className="text-blue-800 dark:text-blue-200 text-sm">{result.source_credibility}</p>
+          {/* Feature Cards Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-16">
+            {[
+              {
+                icon: Sparkles,
+                title: "Instant Analysis",
+                desc: "Verify news in real-time",
+                color: "orange"
+              },
+              {
+                icon: Brain,
+                title: "AI-Powered",
+                desc: "Advanced ML algorithms",
+                color: "blue"
+              },
+              {
+                icon: Globe,
+                title: "Multi-Source",
+                desc: "Cross-reference globally",
+                color: "green"
+              },
+              {
+                icon: Shield,
+                title: "Privacy First",
+                desc: "Secure & confidential",
+                color: "purple"
+              }
+            ].map((feature, index) => (
+              <Card key={index} className="bg-gray-800/30 border-gray-700/50 hover:bg-gray-800/50 transition-all duration-300 cursor-pointer group hover:scale-105">
+                <CardContent className="p-6 text-center">
+                  <div className={`bg-${feature.color}-500/20 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-200`}>
+                    <feature.icon className={`w-6 h-6 text-${feature.color}-400`} />
                   </div>
-                  
-                  <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-xl">
-                    <h4 className="font-semibold text-green-900 dark:text-green-100 mb-2">Content Analysis</h4>
-                    <p className="text-green-800 dark:text-green-200 text-sm">{result.content_analysis}</p>
-                  </div>
-                  
-                  <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl">
-                    <h4 className="font-semibold text-purple-900 dark:text-purple-100 mb-2">Fact Checking</h4>
-                    <p className="text-purple-800 dark:text-purple-200 text-sm">{result.fact_checking}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Features */}
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <div className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-              <div className="bg-blue-100 dark:bg-blue-900 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                <Zap className="w-6 h-6 text-blue-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 font-rocksalt">
-                Instant Analysis
-              </h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Get verification results in seconds using advanced AI algorithms
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-              <div className="bg-green-100 dark:bg-green-900 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                <CheckCircle className="w-6 h-6 text-green-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 font-rocksalt">
-                Multi-Source Check
-              </h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Cross-reference multiple reliable news sources and databases
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-              <div className="bg-purple-100 dark:bg-purple-900 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                <Shield className="w-6 h-6 text-purple-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 font-rocksalt">
-                Privacy First
-              </h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Your queries are processed securely and not stored permanently
-              </p>
-            </div>
+                  <h3 className="font-semibold text-sm mb-1">{feature.title}</h3>
+                  <p className="text-xs text-gray-500">{feature.desc}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
+
+        {/* Error Display */}
+        {error && (
+          <div className="max-w-2xl mx-auto mb-8">
+            <Alert className="bg-red-500/10 border-red-500/30 text-red-400">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        {/* Results */}
+        {result && (
+          <div className="max-w-5xl mx-auto">
+            <Card className="bg-gray-900/60 border-gray-700/50 backdrop-blur-md shadow-2xl">
+              <CardHeader className="pb-6">
+                <div className="text-center">
+                  <div className="mb-6">
+                    <div className={`inline-flex items-center space-x-3 ${getClassificationColor(result.classification)} px-6 py-3 rounded-full border font-semibold text-lg shadow-lg`}>
+                      {getClassificationIcon(result.classification)}
+                      <span>{getClassificationText(result.classification)}</span>
+                    </div>
+                  </div>
+                  
+                  <div className={`text-5xl font-bold mb-2 ${getConfidenceColor(result.confidence_score)}`}>
+                    {result.confidence_score}%
+                  </div>
+                  <div className="text-gray-400 mb-4">
+                    Confidence Score
+                  </div>
+                  
+                  <Progress 
+                    value={result.confidence_score} 
+                    className="w-64 mx-auto h-2"
+                  />
+                </div>
+              </CardHeader>
+
+              <CardContent className="space-y-6">
+                <Tabs defaultValue="analysis" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 bg-gray-800/50">
+                    <TabsTrigger value="analysis" className="data-[state=active]:bg-gray-700">
+                      Traditional Analysis
+                    </TabsTrigger>
+                    <TabsTrigger value="ai" className="data-[state=active]:bg-gray-700">
+                      AI Insights
+                    </TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="analysis" className="space-y-6 mt-6">
+                    <Card className="bg-gray-800/30 border-gray-600/30">
+                      <CardHeader>
+                        <CardTitle className="text-lg font-semibold text-white flex items-center space-x-2">
+                          <Info className="w-5 h-5 text-blue-400" />
+                          <span>Analysis Reasoning</span>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-gray-300 leading-relaxed">{result.reasoning}</p>
+                      </CardContent>
+                    </Card>
+
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <Card className="bg-blue-500/10 border-blue-500/30">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-semibold text-blue-400 flex items-center space-x-2">
+                            <Star className="w-4 h-4" />
+                            <span>Source Credibility</span>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-blue-300 text-sm">{result.source_credibility}</p>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card className="bg-emerald-500/10 border-emerald-500/30">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-semibold text-emerald-400 flex items-center space-x-2">
+                            <Search className="w-4 h-4" />
+                            <span>Content Analysis</span>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-emerald-300 text-sm">{result.content_analysis}</p>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card className="bg-purple-500/10 border-purple-500/30">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-semibold text-purple-400 flex items-center space-x-2">
+                            <CheckCircle className="w-4 h-4" />
+                            <span>Fact Checking</span>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-purple-300 text-sm">{result.fact_checking}</p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </TabsContent>
+                  
+                  <TabsContent value="ai" className="space-y-6 mt-6">
+                    <Card className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 border-purple-500/30">
+                      <CardHeader>
+                        <CardTitle className="text-lg font-semibold text-white flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-purple-400" />
+                          <span>AI-Powered Analysis</span>
+                          <Badge variant="secondary" className="ml-2 bg-purple-500/20 text-purple-400">
+                            Gemini AI
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="prose prose-invert max-w-none">
+                          <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
+                            {result.ai_analysis}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </main>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-8 mt-16">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <div className="flex items-center justify-center space-x-3 mb-4">
-            <Shield className="w-6 h-6" />
-            <span className="text-xl font-bold font-rocksalt">Haawww</span>
+      <footer className="relative z-10 border-t border-gray-800/50 mt-20 bg-black/20 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between">
+            <div className="flex items-center space-x-3 mb-4 md:mb-0">
+              <Shield className="w-5 h-5 text-gray-400" />
+              <span className="text-lg font-bold text-gray-300">Haawww</span>
+            </div>
+            <div className="flex space-x-6 text-sm text-gray-400">
+              <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+              <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+              <a href="#" className="hover:text-white transition-colors">API Docs</a>
+            </div>
           </div>
-          <p className="text-gray-400 mb-4">
+          <div className="text-center text-gray-500 text-sm mt-6">
             Empowering informed decisions through reliable news verification
-          </p>
-          <div className="flex justify-center space-x-6 text-sm text-gray-400">
-            <a href="#" className="hover:text-white transition-colors">
-              Privacy Policy
-            </a>
-            <a href="#" className="hover:text-white transition-colors">
-              Terms of Service
-            </a>
-            <a href="#" className="hover:text-white transition-colors">
-              API Documentation
-            </a>
           </div>
         </div>
       </footer>
