@@ -16,7 +16,9 @@ import {
   TrendingUp,
   Users,
   Star,
-  Clock
+  Clock,
+  BookOpen,
+  FileSearch
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,12 +37,14 @@ type NewsResponse = {
   content_analysis: string;
   fact_checking: string;
   ai_analysis?: string;
+  research_data?: string;
 }
 
 export default function HaawwwHomepage() {
   const [newsInput, setNewsInput] = useState("");
   const [newsSource, setNewsSource] = useState("");
   const [isChecking, setIsChecking] = useState(false);
+  const [isResearching, setIsResearching] = useState(false);
   const [result, setResult] = useState<NewsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,14 +59,41 @@ export default function HaawwwHomepage() {
       });
       
       if (!response.ok) {
-        throw new Error('AI validation failed');
+        console.warn('AI validation service unavailable');
+        return "AI analysis service is currently unavailable. Please try again later.";
       }
       
-      const data = await response.text();
-      return data;
+      const data = await response.json();
+      return data.analysis || "AI analysis completed but no detailed response available.";
     } catch (error) {
       console.error('AI validation error:', error);
-      return null;
+      return "AI analysis service is currently unavailable.";
+    }
+  };
+
+  const researchNewsWithAI = async (newsSnippet: string, source: string = "") => {
+    try {
+      const response = await fetch('/api/research-news', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          news_snippet: newsSnippet,
+          source: source
+        }),
+      });
+      
+      if (!response.ok) {
+        console.warn('Research service unavailable');
+        return "Research service is currently unavailable.";
+      }
+      
+      const data = await response.json();
+      return data.research || "Research completed but no detailed findings available.";
+    } catch (error) {
+      console.error('Research error:', error);
+      return "Research service encountered an error.";
     }
   };
 
@@ -74,8 +105,7 @@ export default function HaawwwHomepage() {
     setError(null);
 
     try {
-      // Run both traditional classification and AI analysis in parallel
-      const [classificationResponse, aiAnalysis] = await Promise.all([
+      const [classificationResponse, aiAnalysis, researchData] = await Promise.all([
         fetch('http://localhost:8000/classify', {
           method: 'POST',
           headers: {
@@ -86,7 +116,8 @@ export default function HaawwwHomepage() {
             source: newsSource,
           }),
         }),
-        validateNewsWithAI(newsInput)
+        validateNewsWithAI(newsInput),
+        researchNewsWithAI(newsInput, newsSource)
       ]);
 
       if (!classificationResponse.ok) {
@@ -95,12 +126,10 @@ export default function HaawwwHomepage() {
 
       const data = await classificationResponse.json();
       
-      // Combine traditional analysis with AI insights
-
-      
       const enhancedResult = {
         ...data,
-        ai_analysis: aiAnalysis || "AI analysis unavailable at this time"
+        ai_analysis: aiAnalysis,
+        research_data: researchData
       };
       
       setResult(enhancedResult);
@@ -112,29 +141,105 @@ export default function HaawwwHomepage() {
     }
   };
 
+  const performResearch = async () => {
+    if (!newsInput.trim()) return;
+
+    setIsResearching(true);
+    try {
+      const researchData = await researchNewsWithAI(newsInput, newsSource);
+      
+      if (result) {
+        setResult({
+          ...result,
+          research_data: researchData
+        });
+      } else {
+        setResult({
+          classification: "RESEARCH",
+          confidence_score: 0,
+          reasoning: "Research mode - detailed investigation performed",
+          source_credibility: "Research in progress",
+          content_analysis: "Detailed research analysis",
+          fact_checking: "Comprehensive fact-checking performed",
+          research_data: researchData
+        });
+      }
+    } catch (err) {
+      console.error('Research error:', err);
+      setError('Research failed. Please try again.');
+    } finally {
+      setIsResearching(false);
+    }
+  };
+
   const handleSubmit = () => {
     checkNews();
   };
 
+  const handleResearch = () => {
+    performResearch();
+  };
+
   const getClassificationColor = (classification: string) => {
+    if (classification === "RESEARCH") {
+      return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+    }
     return classification === "GENUINE" 
       ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
       : "bg-red-500/20 text-red-400 border-red-500/30";
   };
 
   const getClassificationIcon = (classification: string) => {
+    if (classification === "RESEARCH") {
+      return <BookOpen className="w-5 h-5" />;
+    }
     return classification === "GENUINE" ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />;
   };
 
   const getClassificationText = (classification: string) => {
+    if (classification === "RESEARCH") {
+      return "RESEARCH MODE";
+    }
     return classification === "GENUINE" ? "GENUINE" : "FAKE";
   };
 
   const getConfidenceColor = (score: number) => {
     if (score >= 80) return "text-emerald-400";
     if (score >= 60) return "text-yellow-400";
+    if (score === 0) return "text-blue-400";
     return "text-red-400";
   };
+
+  const featureCards = [
+    {
+      icon: Sparkles,
+      title: "Instant Analysis",
+      desc: "Verify news in real-time",
+      bgColor: "bg-orange-500/20",
+      iconColor: "text-orange-400"
+    },
+    {
+      icon: Brain,
+      title: "AI-Powered",
+      desc: "Advanced ML algorithms",
+      bgColor: "bg-blue-500/20",
+      iconColor: "text-blue-400"
+    },
+    {
+      icon: Globe,
+      title: "Multi-Source",
+      desc: "Cross-reference globally",
+      bgColor: "bg-green-500/20",
+      iconColor: "text-green-400"
+    },
+    {
+      icon: Shield,
+      title: "Privacy First",
+      desc: "Secure & confidential",
+      bgColor: "bg-purple-500/20",
+      iconColor: "text-purple-400"
+    }
+  ];
 
   return (
     <div className="min-h-screen bg-black text-white relative overflow-hidden">
@@ -181,7 +286,7 @@ export default function HaawwwHomepage() {
         <div className="text-center mb-16">
           <Badge variant="secondary" className="mb-6 bg-blue-500/20 text-blue-400 border-blue-500/30 hover:bg-blue-500/30">
             <Sparkles className="w-4 h-4 mr-2" />
-            Powered by Advanced AI
+            Powered by Gemini AI
           </Badge>
           
           <h2 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent leading-tight">
@@ -218,7 +323,7 @@ export default function HaawwwHomepage() {
                     onChange={(e) => setNewsInput(e.target.value)}
                     placeholder="Verify anything..."
                     className="bg-gray-800/50 border-gray-600 text-white placeholder:text-gray-500 min-h-[120px] text-lg resize-none focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-200"
-                    disabled={isChecking}
+                    disabled={isChecking || isResearching}
                   />
                   <div className="absolute bottom-3 right-3 text-xs text-gray-500">
                     {newsInput.length}/5000
@@ -231,12 +336,15 @@ export default function HaawwwHomepage() {
                     onChange={(e) => setNewsSource(e.target.value)}
                     placeholder="News source (optional)"
                     className="bg-gray-800/50 border-gray-600 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-200"
-                    disabled={isChecking}
+                    disabled={isChecking || isResearching}
                   />
+                </div>
+                
+                <div className="flex gap-4">
                   <Button
                     onClick={handleSubmit}
-                    disabled={!newsInput.trim() || isChecking}
-                    className="bg-white text-black hover:bg-gray-200 px-8 font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                    disabled={!newsInput.trim() || isChecking || isResearching}
+                    className="flex-1 bg-white text-black hover:bg-gray-200 font-medium shadow-lg hover:shadow-xl transition-all duration-200"
                     size="lg"
                   >
                     {isChecking ? (
@@ -246,8 +354,28 @@ export default function HaawwwHomepage() {
                       </>
                     ) : (
                       <>
-                        Continue
+                        Quick Verify
                         <ArrowRight className="w-4 h-4 ml-2" />
+                      </>
+                    )}
+                  </Button>
+                  
+                  <Button
+                    onClick={handleResearch}
+                    disabled={!newsInput.trim() || isChecking || isResearching}
+                    variant="outline"
+                    className="flex-1 border-blue-500/50 text-blue-400 hover:bg-blue-500/10 hover:border-blue-500"
+                    size="lg"
+                  >
+                    {isResearching ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Researching
+                      </>
+                    ) : (
+                      <>
+                        <FileSearch className="w-4 h-4 mr-2" />
+                        Deep Research
                       </>
                     )}
                   </Button>
@@ -258,36 +386,11 @@ export default function HaawwwHomepage() {
 
           {/* Feature Cards Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-16">
-            {[
-              {
-                icon: Sparkles,
-                title: "Instant Analysis",
-                desc: "Verify news in real-time",
-                color: "orange"
-              },
-              {
-                icon: Brain,
-                title: "AI-Powered",
-                desc: "Advanced ML algorithms",
-                color: "blue"
-              },
-              {
-                icon: Globe,
-                title: "Multi-Source",
-                desc: "Cross-reference globally",
-                color: "green"
-              },
-              {
-                icon: Shield,
-                title: "Privacy First",
-                desc: "Secure & confidential",
-                color: "purple"
-              }
-            ].map((feature, index) => (
+            {featureCards.map((feature, index) => (
               <Card key={index} className="bg-gray-800/30 border-gray-700/50 hover:bg-gray-800/50 transition-all duration-300 cursor-pointer group hover:scale-105">
                 <CardContent className="p-6 text-center">
-                  <div className={`bg-${feature.color}-500/20 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-200`}>
-                    <feature.icon className={`w-6 h-6 text-${feature.color}-400`} />
+                  <div className={`${feature.bgColor} w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-200`}>
+                    <feature.icon className={`w-6 h-6 ${feature.iconColor}`} />
                   </div>
                   <h3 className="font-semibold text-sm mb-1">{feature.title}</h3>
                   <p className="text-xs text-gray-500">{feature.desc}</p>
@@ -320,28 +423,35 @@ export default function HaawwwHomepage() {
                     </div>
                   </div>
                   
-                  <div className={`text-5xl font-bold mb-2 ${getConfidenceColor(result.confidence_score)}`}>
-                    {result.confidence_score}%
-                  </div>
-                  <div className="text-gray-400 mb-4">
-                    Confidence Score
-                  </div>
-                  
-                  <Progress 
-                    value={result.confidence_score} 
-                    className="w-64 mx-auto h-2"
-                  />
+                  {result.classification !== "RESEARCH" && (
+                    <>
+                      <div className={`text-5xl font-bold mb-2 ${getConfidenceColor(result.confidence_score)}`}>
+                        {result.confidence_score}%
+                      </div>
+                      <div className="text-gray-400 mb-4">
+                        Confidence Score
+                      </div>
+                      
+                      <Progress 
+                        value={result.confidence_score} 
+                        className="w-64 mx-auto h-2"
+                      />
+                    </>
+                  )}
                 </div>
               </CardHeader>
 
               <CardContent className="space-y-6">
                 <Tabs defaultValue="analysis" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 bg-gray-800/50">
+                  <TabsList className="grid w-full grid-cols-3 bg-gray-800/50">
                     <TabsTrigger value="analysis" className="data-[state=active]:bg-gray-700">
                       Traditional Analysis
                     </TabsTrigger>
                     <TabsTrigger value="ai" className="data-[state=active]:bg-gray-700">
                       AI Insights
+                    </TabsTrigger>
+                    <TabsTrigger value="research" className="data-[state=active]:bg-gray-700">
+                      Deep Research
                     </TabsTrigger>
                   </TabsList>
                   
@@ -412,6 +522,27 @@ export default function HaawwwHomepage() {
                         <div className="prose prose-invert max-w-none">
                           <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
                             {result.ai_analysis}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                  
+                  <TabsContent value="research" className="space-y-6 mt-6">
+                    <Card className="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border-blue-500/30">
+                      <CardHeader>
+                        <CardTitle className="text-lg font-semibold text-white flex items-center space-x-2">
+                          <BookOpen className="w-5 h-5 text-blue-400" />
+                          <span>Deep Research Analysis</span>
+                          <Badge variant="secondary" className="ml-2 bg-blue-500/20 text-blue-400">
+                            Research Mode
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="prose prose-invert max-w-none">
+                          <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
+                            {result.research_data || "Click 'Deep Research' button to perform comprehensive analysis."}
                           </p>
                         </div>
                       </CardContent>

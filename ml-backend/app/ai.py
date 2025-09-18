@@ -1,7 +1,7 @@
 from google import genai
 
 def validate_news(news_snippet):
-    client = genai.Client(api_key="")
+    client = genai.Client(api_key="AIzaSyAl5xgz0bwc6t7rK_pO0O5Pq0e9hX7zcvs")
     
     prompt = f"""
     Analyze this news snippet and determine:
