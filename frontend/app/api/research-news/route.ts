@@ -1,26 +1,27 @@
-import { GoogleGenAI } from '@google/genai';
-import { NextRequest, NextResponse } from 'next/server';
+import { GoogleGenAI } from "@google/genai";
+import { NextRequest } from "next/server";
 
 if (!process.env.GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY environment variable is not set');
+  throw new Error("GEMINI_API_KEY environment variable is not set");
 }
 
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const MODEL_NAME = 'gemini-2.5-flash';
+const MODEL_NAME = "gemini-2.5-flash";
 
 interface NewsAnalysisResearch {
-    news_snippet: string;
-    source: string;
+  news_snippet: string;
+  source: string;
 }
 
 function createResearchAnalysisPrompt(
-    news_snippet: string,
-    source: string): string {
-    return `
+  news_snippet: string,
+  source: string
+): string {
+  return `
     Perform comprehensive research analysis on this news content:
     
     Content: "${news_snippet}"
-    Source: "${source || 'Not specified'}"
+    Source: "${source || "Not specified"}"
     
     Provide detailed research including:
     1. Historical context and background information
@@ -33,39 +34,111 @@ function createResearchAnalysisPrompt(
     8. Related topics or deeper investigation areas
     
     Format as a comprehensive research report.
-    `.trim()
+    `.trim();
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const { news_snippet, source } = await request.json() as NewsAnalysisResearch;
+    const { news_snippet, source } =
+      (await request.json()) as NewsAnalysisResearch;
 
-    if (!news_snippet || typeof news_snippet !== 'string' || !source || typeof source !== "string") {
-            return Response.json(
-                { error: 'Invalid request: news_snippet and source is required and must be a string' },
-                { status: 400 }
-            );
-        }
-    
-    const response = await genAI.models.generateContent({
-        model: MODEL_NAME,
-        contents: createResearchAnalysisPrompt(news_snippet, source)
-    });
-
-    const research = response.text;
-
-    if (!research) {
-        throw new Error('Empty response from AI model');
+    if (
+      !news_snippet ||
+      typeof news_snippet !== "string" ||
+      !source ||
+      typeof source !== "string"
+    ) {
+      return Response.json(
+        {
+          error:
+            "Invalid request: news_snippet and source is required and must be a string",
+        },
+        { status: 400 }
+      );
     }
 
-    //add thinking part
-    console.log(research);
-    return NextResponse.json({research});
+    // Create a readable stream
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        try {
+          let thoughts = "";
+          let answer = "";
+
+          const response = await genAI.models.generateContentStream({
+            model: MODEL_NAME,
+            contents: createResearchAnalysisPrompt(news_snippet, source),
+            config: {
+              thinkingConfig: {
+                includeThoughts: true,
+              },
+              tools: [{googleSearch: {}}]
+            },
+          });
+
+          for await (const chunk of response) {
+            if (!chunk.candidates?.[0]?.content?.parts) continue;
+            
+            for (const part of chunk.candidates[0]?.content?.parts ?? []) {
+              if (!part?.text) {
+                continue;
+              } else if (part?.thought) {
+                // This is thinking content
+                thoughts += part.text;
+                const data = JSON.stringify({
+                  type: 'thinking',
+                  content: part.text,
+                  fullThinking: thoughts
+                });
+                controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+              } else {
+                // This is answer content
+                answer += part.text;
+                const data = JSON.stringify({
+                  type: 'answer',
+                  content: part.text,
+                  fullAnswer: answer
+                });
+                controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+              }
+            }
+          }
+
+          // Send completion signal
+          const completionData = JSON.stringify({
+            type: 'complete',
+            thoughts: thoughts,
+            research: answer
+          });
+          controller.enqueue(encoder.encode(`data: ${completionData}\n\n`));
+          controller.close();
+
+        } catch (error) {
+          console.error("Streaming error:", error);
+          const errorData = JSON.stringify({
+            type: 'error',
+            error: error instanceof Error ? error.message : 'Unknown error occurred'
+          });
+          controller.enqueue(encoder.encode(`data: ${errorData}\n\n`));
+          controller.close();
+        }
+      }
+    });
+
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
+    });
+
   } catch (error) {
-    console.error('Research error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    console.error("Research error:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error occurred";
     return Response.json(
-      { error: 'Research failed', details: errorMessage }, 
+      { error: "Research failed", details: errorMessage },
       { status: 500 }
     );
   }

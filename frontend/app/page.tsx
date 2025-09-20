@@ -1,24 +1,23 @@
 "use client";
 import { useState } from "react";
 import {
-  Search,
-  Shield,
   CheckCircle,
   XCircle,
   AlertTriangle,
   Info,
-  Menu,
-  Sparkles,
   Brain,
-  Globe,
   ArrowRight,
   Loader2,
-  TrendingUp,
-  Users,
-  Star,
-  Clock,
+  FileSearch,
   BookOpen,
-  FileSearch
+  Search,
+  Star,
+  Moon,
+  Sun,
+  Shield,
+  ChevronDown,
+  Copy,
+  Share
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,13 +39,25 @@ type NewsResponse = {
   research_data?: string;
 }
 
-export default function HaawwwHomepage() {
+export default function NewsVerificationApp() {
   const [newsInput, setNewsInput] = useState("");
   const [newsSource, setNewsSource] = useState("");
   const [isChecking, setIsChecking] = useState(false);
   const [isResearching, setIsResearching] = useState(false);
   const [result, setResult] = useState<NewsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [expandedSections, setExpandedSections] = useState<{[key: string]: boolean}>({
+    reasoning: true,
+    credibility: false,
+    content: false,
+    factCheck: false,
+    thinking: false
+  });
+  const [streamingThoughts, setStreamingThoughts] = useState("");
+  const [streamingAnswer, setStreamingAnswer] = useState("");
+  const [isThinking, setIsThinking] = useState(false);
+  const [thinkingComplete, setThinkingComplete] = useState(false);
 
   const validateNewsWithAI = async (newsSnippet: string) => {
     try {
@@ -73,6 +84,11 @@ export default function HaawwwHomepage() {
 
   const researchNewsWithAI = async (newsSnippet: string, source: string = "") => {
     try {
+      setStreamingThoughts("");
+      setStreamingAnswer("");
+      setIsThinking(true);
+      setThinkingComplete(false);
+
       const response = await fetch('/api/research-news', {
         method: 'POST',
         headers: {
@@ -85,14 +101,55 @@ export default function HaawwwHomepage() {
       });
       
       if (!response.ok) {
-        console.warn('Research service unavailable');
-        return "Research service is currently unavailable.";
+        throw new Error('Research service unavailable');
       }
+
+      // Handle streaming response
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) {
+        throw new Error('No response body');
+      }
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.type === 'thinking') {
+                setStreamingThoughts(data.fullThinking);
+              } else if (data.type === 'answer') {
+                setIsThinking(false);
+                setThinkingComplete(true);
+                setStreamingAnswer(data.fullAnswer);
+              } else if (data.type === 'complete') {
+                setIsThinking(false);
+                setThinkingComplete(true);
+                return data.research;
+              } else if (data.type === 'error') {
+                throw new Error(data.error);
+              }
+            } catch (parseError) {
+              console.error('Error parsing streaming data:', parseError);
+            }
+          }
+        }
+      }
+
+      return streamingAnswer || "Research completed but no response available.";
       
-      const data = await response.json();
-      return data.research || "Research completed but no detailed findings available.";
     } catch (error) {
       console.error('Research error:', error);
+      setIsThinking(false);
+      setThinkingComplete(false);
       return "Research service encountered an error.";
     }
   };
@@ -145,6 +202,8 @@ export default function HaawwwHomepage() {
     if (!newsInput.trim()) return;
 
     setIsResearching(true);
+    setExpandedSections(prev => ({ ...prev, thinking: false }));
+    
     try {
       const researchData = await researchNewsWithAI(newsInput, newsSource);
       
@@ -169,241 +228,196 @@ export default function HaawwwHomepage() {
       setError('Research failed. Please try again.');
     } finally {
       setIsResearching(false);
+      setIsThinking(false);
+      setThinkingComplete(true);
     }
   };
 
-  const handleSubmit = () => {
-    checkNews();
+  const toggleSection = (section: string) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
   };
 
-  const handleResearch = () => {
-    performResearch();
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
   };
 
   const getClassificationColor = (classification: string) => {
     if (classification === "RESEARCH") {
-      return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+      return isDarkMode 
+        ? "bg-blue-500/10 text-blue-400 border-blue-500/20" 
+        : "bg-blue-50 text-blue-600 border-blue-200";
     }
-    return classification === "GENUINE" 
-      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-      : "bg-red-500/20 text-red-400 border-red-500/30";
+    if (classification === "GENUINE") {
+      return isDarkMode 
+        ? "bg-green-500/10 text-green-400 border-green-500/20" 
+        : "bg-green-50 text-green-600 border-green-200";
+    }
+    return isDarkMode 
+      ? "bg-red-500/10 text-red-400 border-red-500/20" 
+      : "bg-red-50 text-red-600 border-red-200";
   };
 
   const getClassificationIcon = (classification: string) => {
-    if (classification === "RESEARCH") {
-      return <BookOpen className="w-5 h-5" />;
-    }
-    return classification === "GENUINE" ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />;
+    if (classification === "RESEARCH") return <BookOpen className="w-4 h-4" />;
+    return classification === "GENUINE" ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />;
   };
 
   const getClassificationText = (classification: string) => {
-    if (classification === "RESEARCH") {
-      return "RESEARCH MODE";
-    }
+    if (classification === "RESEARCH") return "RESEARCH MODE";
     return classification === "GENUINE" ? "GENUINE" : "FAKE";
   };
 
   const getConfidenceColor = (score: number) => {
-    if (score >= 80) return "text-emerald-400";
-    if (score >= 60) return "text-yellow-400";
-    if (score === 0) return "text-blue-400";
-    return "text-red-400";
+    if (score >= 80) return isDarkMode ? "text-green-400" : "text-green-600";
+    if (score >= 60) return isDarkMode ? "text-yellow-400" : "text-yellow-600";
+    if (score === 0) return isDarkMode ? "text-blue-400" : "text-blue-600";
+    return isDarkMode ? "text-red-400" : "text-red-600";
   };
 
-  const featureCards = [
-    {
-      icon: Sparkles,
-      title: "Instant Analysis",
-      desc: "Verify news in real-time",
-      bgColor: "bg-orange-500/20",
-      iconColor: "text-orange-400"
-    },
-    {
-      icon: Brain,
-      title: "AI-Powered",
-      desc: "Advanced ML algorithms",
-      bgColor: "bg-blue-500/20",
-      iconColor: "text-blue-400"
-    },
-    {
-      icon: Globe,
-      title: "Multi-Source",
-      desc: "Cross-reference globally",
-      bgColor: "bg-green-500/20",
-      iconColor: "text-green-400"
-    },
-    {
-      icon: Shield,
-      title: "Privacy First",
-      desc: "Secure & confidential",
-      bgColor: "bg-purple-500/20",
-      iconColor: "text-purple-400"
-    }
-  ];
+  const themeClasses = {
+    bg: isDarkMode ? "bg-[#101110]" : "bg-[#f8f6f6]",
+    text: isDarkMode ? "text-white" : "text-gray-900",
+    textSecondary: isDarkMode ? "text-gray-300" : "text-gray-600",
+    textMuted: isDarkMode ? "text-gray-400" : "text-gray-500",
+    card: isDarkMode ? "bg-[#1a1b1a] border-gray-800" : "bg-white border-[#e9e8e9]",
+    cardHover: isDarkMode ? "hover:bg-[#222322]" : "hover:bg-gray-50",
+    input: isDarkMode 
+      ? "bg-[#222322] border-gray-700 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500/20" 
+      : "bg-white border-[#e9e8e9] text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-blue-500/20",
+    button: isDarkMode 
+      ? "bg-white text-black hover:bg-gray-100" 
+      : "bg-[#101110] text-white hover:bg-gray-800",
+    buttonSecondary: isDarkMode 
+      ? "border-blue-500/50 text-blue-400 hover:bg-blue-500/10 hover:border-blue-400" 
+      : "border-blue-500 text-blue-600 hover:bg-blue-50 hover:border-blue-600"
+  };
 
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-hidden">
-      {/* Enhanced Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900"></div>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-transparent to-transparent"></div>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent"></div>
-      
+    <div className={`min-h-screen transition-colors duration-300 ${themeClasses.bg} ${themeClasses.text}`}>
       {/* Header */}
-      <header className="relative z-10 border-b border-gray-800/50 backdrop-blur-sm bg-black/20">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+      <header className={`border-b transition-colors ${isDarkMode ? 'border-gray-800' : 'border-[#e9e8e9]'} backdrop-blur-sm`}>
+        <div className="max-w-6xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-xl shadow-lg">
-                <Shield className="w-7 h-7 text-white" />
+              <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-2.5 rounded-xl shadow-lg">
+                <Shield className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                  Haawww
-                </h1>
-                <p className="text-sm text-gray-400">
-                  AI-Powered News Verification
-                </p>
+                <h1 className="text-xl font-bold">NewsVerify</h1>
+                <p className={`text-xs ${themeClasses.textMuted}`}>AI-Powered News Verification</p>
               </div>
             </div>
-            <nav className="hidden md:flex items-center space-x-8">
-              <a href="#" className="text-gray-300 hover:text-white transition-colors font-medium">Research</a>
-              <a href="#" className="text-gray-300 hover:text-white transition-colors font-medium">Features</a>
-              <a href="#" className="text-gray-300 hover:text-white transition-colors font-medium">Community</a>
-              <Button variant="outline" className="border-gray-700 hover:bg-gray-800 hover:border-gray-600">
-                Join Beta
+            
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsDarkMode(!isDarkMode)}
+                className={`${isDarkMode ? 'hover:bg-gray-800' : 'hover:bg-gray-100'} rounded-lg`}
+              >
+                {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
-            </nav>
-            <Button variant="ghost" size="icon" className="md:hidden hover:bg-gray-800">
-              <Menu className="w-5 h-5" />
-            </Button>
+              
+              <div className="flex space-x-2">
+                <Button variant="ghost" size="sm" className={`text-xs ${themeClasses.textSecondary}`}>
+                  <Copy className="w-3 h-3 mr-1" />
+                  Copy Response
+                </Button>
+                <Button variant="ghost" size="sm" className={`text-xs ${themeClasses.textSecondary}`}>
+                  <Share className="w-3 h-3 mr-1" />
+                  Share
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="relative z-10 max-w-7xl mx-auto px-6 py-16">
-        {/* Hero Section */}
-        <div className="text-center mb-16">
-          <Badge variant="secondary" className="mb-6 bg-blue-500/20 text-blue-400 border-blue-500/30 hover:bg-blue-500/30">
-            <Sparkles className="w-4 h-4 mr-2" />
-            Powered by Gemini AI
-          </Badge>
-          
-          <h2 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent leading-tight">
-            Verify anything!
-          </h2>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-4">
-            Haawww helps professionals harness research-grade intelligence to boost 
-            productivity and fight misinformation.
-          </p>
-          
-          {/* Stats */}
-          <div className="flex items-center justify-center space-x-8 mb-12 text-sm text-gray-500">
-            <div className="flex items-center space-x-2">
-              <Users className="w-4 h-4" />
-              <span>10K+ Users</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="w-4 h-4" />
-              <span>95% Accuracy</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Clock className="w-4 h-4" />
-              <span>Real-time Analysis</span>
-            </div>
-          </div>
-          
-          {/* Main Input Card */}
-          <Card className="max-w-2xl mx-auto mb-16 bg-gray-900/60 border-gray-700/50 backdrop-blur-md shadow-2xl">
-            <CardContent className="p-8">
-              <div className="space-y-6">
-                <div className="relative">
-                  <Textarea
-                    value={newsInput}
-                    onChange={(e) => setNewsInput(e.target.value)}
-                    placeholder="Verify anything..."
-                    className="bg-gray-800/50 border-gray-600 text-white placeholder:text-gray-500 min-h-[120px] text-lg resize-none focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-200"
-                    disabled={isChecking || isResearching}
-                  />
-                  <div className="absolute bottom-3 right-3 text-xs text-gray-500">
-                    {newsInput.length}/5000
-                  </div>
-                </div>
-                
-                <div className="flex gap-4">
-                  <Input
-                    value={newsSource}
-                    onChange={(e) => setNewsSource(e.target.value)}
-                    placeholder="News source (optional)"
-                    className="bg-gray-800/50 border-gray-600 text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-200"
-                    disabled={isChecking || isResearching}
-                  />
-                </div>
-                
-                <div className="flex gap-4">
-                  <Button
-                    onClick={handleSubmit}
-                    disabled={!newsInput.trim() || isChecking || isResearching}
-                    className="flex-1 bg-white text-black hover:bg-gray-200 font-medium shadow-lg hover:shadow-xl transition-all duration-200"
-                    size="lg"
-                  >
-                    {isChecking ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        Analyzing
-                      </>
-                    ) : (
-                      <>
-                        Quick Verify
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </>
-                    )}
-                  </Button>
-                  
-                  <Button
-                    onClick={handleResearch}
-                    disabled={!newsInput.trim() || isChecking || isResearching}
-                    variant="outline"
-                    className="flex-1 border-blue-500/50 text-blue-400 hover:bg-blue-500/10 hover:border-blue-500"
-                    size="lg"
-                  >
-                    {isResearching ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        Researching
-                      </>
-                    ) : (
-                      <>
-                        <FileSearch className="w-4 h-4 mr-2" />
-                        Deep Research
-                      </>
-                    )}
-                  </Button>
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        {/* Input Section */}
+        <div className={`rounded-2xl border transition-colors p-8 mb-8 ${themeClasses.card}`}>
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
+                Enter news content to verify
+              </label>
+              <div className="relative">
+                <Textarea
+                  value={newsInput}
+                  onChange={(e) => setNewsInput(e.target.value)}
+                  placeholder="Paste your news content here for verification..."
+                  className={`min-h-[120px] text-base resize-none transition-colors rounded-xl ${themeClasses.input}`}
+                  disabled={isChecking || isResearching}
+                />
+                <div className={`absolute bottom-3 right-3 text-xs ${themeClasses.textMuted}`}>
+                  {newsInput.length}/5000
                 </div>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Feature Cards Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-16">
-            {featureCards.map((feature, index) => (
-              <Card key={index} className="bg-gray-800/30 border-gray-700/50 hover:bg-gray-800/50 transition-all duration-300 cursor-pointer group hover:scale-105">
-                <CardContent className="p-6 text-center">
-                  <div className={`${feature.bgColor} w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-200`}>
-                    <feature.icon className={`w-6 h-6 ${feature.iconColor}`} />
-                  </div>
-                  <h3 className="font-semibold text-sm mb-1">{feature.title}</h3>
-                  <p className="text-xs text-gray-500">{feature.desc}</p>
-                </CardContent>
-              </Card>
-            ))}
+            </div>
+            
+            <div className="space-y-2">
+              <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
+                Source (optional)
+              </label>
+              <Input
+                value={newsSource}
+                onChange={(e) => setNewsSource(e.target.value)}
+                placeholder="e.g., CNN, BBC, Reuters"
+                className={`transition-colors rounded-xl ${themeClasses.input}`}
+                disabled={isChecking || isResearching}
+              />
+            </div>
+            
+            <div className="flex gap-4 pt-2">
+              <Button
+                onClick={checkNews}
+                disabled={!newsInput.trim() || isChecking || isResearching}
+                className={`flex-1 font-medium shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl ${themeClasses.button}`}
+                size="lg"
+              >
+                {isChecking ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    Analyzing...
+                  </>
+                ) : (
+                  <>
+                    Quick Check
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </>
+                )}
+              </Button>
+              
+              <Button
+                onClick={performResearch}
+                disabled={!newsInput.trim() || isChecking || isResearching}
+                variant="outline"
+                className={`flex-1 transition-all duration-200 rounded-xl ${themeClasses.buttonSecondary}`}
+                size="lg"
+              >
+                {isResearching ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    Researching...
+                  </>
+                ) : (
+                  <>
+                    <FileSearch className="w-4 h-4 mr-2" />
+                    Deep Research
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
 
         {/* Error Display */}
         {error && (
-          <div className="max-w-2xl mx-auto mb-8">
-            <Alert className="bg-red-500/10 border-red-500/30 text-red-400">
+          <div className="mb-8">
+            <Alert className={`${isDarkMode ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-red-50 border-red-200 text-red-600'} rounded-xl`}>
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription>{error}</AlertDescription>
             </Alert>
@@ -412,168 +426,246 @@ export default function HaawwwHomepage() {
 
         {/* Results */}
         {result && (
-          <div className="max-w-5xl mx-auto">
-            <Card className="bg-gray-900/60 border-gray-700/50 backdrop-blur-md shadow-2xl">
-              <CardHeader className="pb-6">
-                <div className="text-center">
-                  <div className="mb-6">
-                    <div className={`inline-flex items-center space-x-3 ${getClassificationColor(result.classification)} px-6 py-3 rounded-full border font-semibold text-lg shadow-lg`}>
-                      {getClassificationIcon(result.classification)}
-                      <span>{getClassificationText(result.classification)}</span>
+          <div className={`rounded-2xl border transition-colors ${themeClasses.card}`}>
+            {/* Results Header */}
+            <div className="p-8 pb-6">
+              <div className="text-center">
+                <div className="mb-6">
+                  <div className={`inline-flex items-center space-x-3 ${getClassificationColor(result.classification)} px-6 py-3 rounded-full border font-semibold text-sm shadow-sm`}>
+                    {getClassificationIcon(result.classification)}
+                    <span>{getClassificationText(result.classification)}</span>
+                  </div>
+                </div>
+                
+                {result.classification !== "RESEARCH" && (
+                  <>
+                    <div className={`text-4xl font-bold mb-2 ${getConfidenceColor(result.confidence_score)}`}>
+                      {result.confidence_score}%
+                    </div>
+                    <div className={`text-sm mb-4 ${themeClasses.textMuted}`}>
+                      Confidence Score
+                    </div>
+                    
+                    <Progress 
+                      value={result.confidence_score} 
+                      className="w-48 mx-auto h-2"
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Results Content */}
+            <div className="px-8 pb-8 space-y-6">
+              <Tabs defaultValue="analysis" className="w-full">
+                <TabsList className={`grid w-full grid-cols-3 ${isDarkMode ? 'bg-[#222322]' : 'bg-[#e9e8e9]'} rounded-xl`}>
+                  <TabsTrigger 
+                    value="analysis" 
+                    className={`rounded-lg data-[state=active]:${isDarkMode ? 'bg-[#333433] text-white' : 'bg-white text-gray-900 shadow-sm'}`}
+                  >
+                    Analysis
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="ai" 
+                    className={`rounded-lg data-[state=active]:${isDarkMode ? 'bg-[#333433] text-white' : 'bg-white text-gray-900 shadow-sm'}`}
+                  >
+                    AI Insights
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="research" 
+                    className={`rounded-lg data-[state=active]:${isDarkMode ? 'bg-[#333433] text-white' : 'bg-white text-gray-900 shadow-sm'}`}
+                  >
+                    Research
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="analysis" className="space-y-4 mt-6">
+                  {/* Reasoning Section */}
+                  <div className={`rounded-xl border transition-colors ${themeClasses.card}`}>
+                    <button
+                      onClick={() => toggleSection('reasoning')}
+                      className={`w-full p-4 text-left flex items-center justify-between ${themeClasses.cardHover} rounded-xl transition-colors`}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <Info className={`w-4 h-4 ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`} />
+                        <span className="font-medium">Analysis Reasoning</span>
+                      </div>
+                      <ChevronDown className={`w-4 h-4 transform transition-transform ${expandedSections.reasoning ? 'rotate-180' : ''} ${themeClasses.textMuted}`} />
+                    </button>
+                    {expandedSections.reasoning && (
+                      <div className="px-4 pb-4">
+                        <p className={`${themeClasses.textSecondary} leading-relaxed`}>{result.reasoning}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid gap-4">
+                    {/* Source Credibility */}
+                    <div className={`rounded-xl border transition-colors ${themeClasses.card}`}>
+                      <button
+                        onClick={() => toggleSection('credibility')}
+                        className={`w-full p-4 text-left flex items-center justify-between ${themeClasses.cardHover} rounded-xl transition-colors`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <Star className={`w-4 h-4 ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`} />
+                          <span className="font-medium text-sm">Source Credibility</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transform transition-transform ${expandedSections.credibility ? 'rotate-180' : ''} ${themeClasses.textMuted}`} />
+                      </button>
+                      {expandedSections.credibility && (
+                        <div className="px-4 pb-4">
+                          <p className={`${themeClasses.textSecondary} text-sm`}>{result.source_credibility}</p>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Content Analysis */}
+                    <div className={`rounded-xl border transition-colors ${themeClasses.card}`}>
+                      <button
+                        onClick={() => toggleSection('content')}
+                        className={`w-full p-4 text-left flex items-center justify-between ${themeClasses.cardHover} rounded-xl transition-colors`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <Search className={`w-4 h-4 ${isDarkMode ? 'text-green-400' : 'text-green-600'}`} />
+                          <span className="font-medium text-sm">Content Analysis</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transform transition-transform ${expandedSections.content ? 'rotate-180' : ''} ${themeClasses.textMuted}`} />
+                      </button>
+                      {expandedSections.content && (
+                        <div className="px-4 pb-4">
+                          <p className={`${themeClasses.textSecondary} text-sm`}>{result.content_analysis}</p>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Fact Checking */}
+                    <div className={`rounded-xl border transition-colors ${themeClasses.card}`}>
+                      <button
+                        onClick={() => toggleSection('factCheck')}
+                        className={`w-full p-4 text-left flex items-center justify-between ${themeClasses.cardHover} rounded-xl transition-colors`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <CheckCircle className={`w-4 h-4 ${isDarkMode ? 'text-purple-400' : 'text-purple-600'}`} />
+                          <span className="font-medium text-sm">Fact Checking</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transform transition-transform ${expandedSections.factCheck ? 'rotate-180' : ''} ${themeClasses.textMuted}`} />
+                      </button>
+                      {expandedSections.factCheck && (
+                        <div className="px-4 pb-4">
+                          <p className={`${themeClasses.textSecondary} text-sm`}>{result.fact_checking}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
-                  
-                  {result.classification !== "RESEARCH" && (
-                    <>
-                      <div className={`text-5xl font-bold mb-2 ${getConfidenceColor(result.confidence_score)}`}>
-                        {result.confidence_score}%
+                </TabsContent>
+                
+                <TabsContent value="ai" className="space-y-6 mt-6">
+                  <div className={`rounded-xl border transition-colors ${themeClasses.card} ${isDarkMode ? 'bg-gradient-to-r from-purple-500/5 to-blue-500/5 border-purple-500/20' : 'bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200'}`}>
+                    <div className="p-6">
+                      <div className="flex items-center space-x-3 mb-4">
+                        <Brain className={`w-5 h-5 ${isDarkMode ? 'text-purple-400' : 'text-purple-600'}`} />
+                        <h3 className="font-semibold">AI-Powered Analysis</h3>
+                        <Badge variant="secondary" className={`ml-2 ${isDarkMode ? 'bg-purple-500/20 text-purple-400' : 'bg-purple-100 text-purple-700'}`}>
+                          Gemini AI
+                        </Badge>
                       </div>
-                      <div className="text-gray-400 mb-4">
-                        Confidence Score
+                      <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
+                        <p className={`${themeClasses.textSecondary} leading-relaxed whitespace-pre-wrap`}>
+                          {result.ai_analysis}
+                        </p>
                       </div>
-                      
-                      <Progress 
-                        value={result.confidence_score} 
-                        className="w-64 mx-auto h-2"
-                      />
-                    </>
-                  )}
-                </div>
-              </CardHeader>
-
-              <CardContent className="space-y-6">
-                <Tabs defaultValue="analysis" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3 bg-gray-800/50">
-                    <TabsTrigger value="analysis" className="data-[state=active]:bg-gray-700">
-                      Traditional Analysis
-                    </TabsTrigger>
-                    <TabsTrigger value="ai" className="data-[state=active]:bg-gray-700">
-                      AI Insights
-                    </TabsTrigger>
-                    <TabsTrigger value="research" className="data-[state=active]:bg-gray-700">
-                      Deep Research
-                    </TabsTrigger>
-                  </TabsList>
-                  
-                  <TabsContent value="analysis" className="space-y-6 mt-6">
-                    <Card className="bg-gray-800/30 border-gray-600/30">
-                      <CardHeader>
-                        <CardTitle className="text-lg font-semibold text-white flex items-center space-x-2">
-                          <Info className="w-5 h-5 text-blue-400" />
-                          <span>Analysis Reasoning</span>
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-gray-300 leading-relaxed">{result.reasoning}</p>
-                      </CardContent>
-                    </Card>
-
-                    <div className="grid md:grid-cols-3 gap-4">
-                      <Card className="bg-blue-500/10 border-blue-500/30">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-semibold text-blue-400 flex items-center space-x-2">
-                            <Star className="w-4 h-4" />
-                            <span>Source Credibility</span>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-blue-300 text-sm">{result.source_credibility}</p>
-                        </CardContent>
-                      </Card>
-                      
-                      <Card className="bg-emerald-500/10 border-emerald-500/30">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-semibold text-emerald-400 flex items-center space-x-2">
-                            <Search className="w-4 h-4" />
-                            <span>Content Analysis</span>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-emerald-300 text-sm">{result.content_analysis}</p>
-                        </CardContent>
-                      </Card>
-                      
-                      <Card className="bg-purple-500/10 border-purple-500/30">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-semibold text-purple-400 flex items-center space-x-2">
-                            <CheckCircle className="w-4 h-4" />
-                            <span>Fact Checking</span>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-purple-300 text-sm">{result.fact_checking}</p>
-                        </CardContent>
-                      </Card>
                     </div>
-                  </TabsContent>
-                  
-                  <TabsContent value="ai" className="space-y-6 mt-6">
-                    <Card className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 border-purple-500/30">
-                      <CardHeader>
-                        <CardTitle className="text-lg font-semibold text-white flex items-center space-x-2">
-                          <Brain className="w-5 h-5 text-purple-400" />
-                          <span>AI-Powered Analysis</span>
-                          <Badge variant="secondary" className="ml-2 bg-purple-500/20 text-purple-400">
-                            Gemini AI
-                          </Badge>
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="prose prose-invert max-w-none">
-                          <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
-                            {result.ai_analysis}
-                          </p>
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="research" className="space-y-6 mt-6">
+                  <div className={`rounded-xl border transition-colors ${themeClasses.card} ${isDarkMode ? 'bg-gradient-to-r from-blue-500/5 to-cyan-500/5 border-blue-500/20' : 'bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200'}`}>
+                    <div className="p-6">
+                      <div className="flex items-center space-x-3 mb-4">
+                        <BookOpen className={`w-5 h-5 ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`} />
+                        <h3 className="font-semibold">Deep Research Analysis</h3>
+                        <Badge variant="secondary" className={`ml-2 ${isDarkMode ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700'}`}>
+                          Research Mode
+                        </Badge>
+                      </div>
+
+                      {/* Thinking Phase */}
+                      {(isResearching || isThinking || streamingThoughts) && (
+                        <div className="mb-6">
+                          <div className={`rounded-lg border transition-colors ${themeClasses.card}`}>
+                            <button
+                              onClick={() => toggleSection('thinking')}
+                              className={`w-full p-3 text-left flex items-center justify-between ${themeClasses.cardHover} rounded-lg transition-colors`}
+                            >
+                              <div className="flex items-center space-x-2">
+                                <Brain className={`w-4 h-4 ${isDarkMode ? 'text-yellow-400' : 'text-yellow-600'}`} />
+                                <span className="font-medium text-sm">AI Thinking Process</span>
+                                {isThinking && (
+                                  <Loader2 className="w-3 h-3 animate-spin text-yellow-400" />
+                                )}
+                                {thinkingComplete && !isThinking && (
+                                  <CheckCircle className="w-3 h-3 text-green-400" />
+                                )}
+                              </div>
+                              <ChevronDown className={`w-4 h-4 transform transition-transform ${expandedSections.thinking ? 'rotate-180' : ''} ${themeClasses.textMuted}`} />
+                            </button>
+                            
+                            {expandedSections.thinking && (
+                              <div className="px-3 pb-3">
+                                <div className={`p-3 rounded border ${isDarkMode ? 'bg-yellow-500/5 border-yellow-500/20' : 'bg-yellow-50 border-yellow-200'}`}>
+                                  {streamingThoughts ? (
+                                    <pre className={`text-xs ${themeClasses.textSecondary} whitespace-pre-wrap font-mono leading-relaxed`}>
+                                      {streamingThoughts}
+                                      {isThinking && <span className="animate-pulse">|</span>}
+                                    </pre>
+                                  ) : (
+                                    <div className="flex items-center space-x-2 text-xs">
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                      <span className={themeClasses.textMuted}>AI is thinking about your research request...</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-                  
-                  <TabsContent value="research" className="space-y-6 mt-6">
-                    <Card className="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border-blue-500/30">
-                      <CardHeader>
-                        <CardTitle className="text-lg font-semibold text-white flex items-center space-x-2">
-                          <BookOpen className="w-5 h-5 text-blue-400" />
-                          <span>Deep Research Analysis</span>
-                          <Badge variant="secondary" className="ml-2 bg-blue-500/20 text-blue-400">
-                            Research Mode
-                          </Badge>
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="prose prose-invert max-w-none">
-                          <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
-                            {result.research_data || "Click 'Deep Research' button to perform comprehensive analysis."}
+                      )}
+
+                      {/* Research Results */}
+                      <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
+                        {isResearching && !streamingAnswer && !result?.research_data ? (
+                          <div className="flex items-center space-x-3 p-4 rounded-lg border border-dashed border-gray-300">
+                            <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
+                            <div>
+                              <p className={`${themeClasses.textSecondary} mb-1`}>
+                                {isThinking ? "AI is analyzing your request..." : "Generating research report..."}
+                              </p>
+                              <p className={`text-xs ${themeClasses.textMuted}`}>
+                                This may take a few moments
+                              </p>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className={`${themeClasses.textSecondary} leading-relaxed whitespace-pre-wrap`}>
+                            {streamingAnswer || 
+                             (typeof result?.research_data === 'string' 
+                               ? result.research_data 
+                               : result?.research_data 
+                                 ? JSON.stringify(result.research_data, null, 2)
+                                 : "Click 'Deep Research' button to perform comprehensive analysis."
+                             )}
+                            {isResearching && streamingAnswer && <span className="animate-pulse">|</span>}
                           </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-                </Tabs>
-              </CardContent>
-            </Card>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
           </div>
         )}
-      </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-gray-800/50 mt-20 bg-black/20 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="flex items-center space-x-3 mb-4 md:mb-0">
-              <Shield className="w-5 h-5 text-gray-400" />
-              <span className="text-lg font-bold text-gray-300">Haawww</span>
-            </div>
-            <div className="flex space-x-6 text-sm text-gray-400">
-              <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-              <a href="#" className="hover:text-white transition-colors">API Docs</a>
-            </div>
-          </div>
-          <div className="text-center text-gray-500 text-sm mt-6">
-            Empowering informed decisions through reliable news verification
-          </div>
-        </div>
-      </footer>
+      </div>
     </div>
   );
 }
