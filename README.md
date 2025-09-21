@@ -51,7 +51,7 @@ A simple AI-powered platform to check news and spot fake stuff.
 ### 1. clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/pulkit777exe/haawww
 cd haawww
 ```
 ### 2(a). start the backend (windows)
