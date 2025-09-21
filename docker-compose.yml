@@ -1,0 +1,22 @@
+services:
+  frontend:
+    build: .
+    ports:
+      - "3000:3000"
+    command: npm start
+    networks:
+      - app-network
+    depends_on:
+      - ml-backend
+
+  ml-backend:
+    build: ./ml-backend
+    ports:
+      - "8000:8000"
+    command: python run.py
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
