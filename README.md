@@ -1,203 +1,114 @@
-# Haawww - News Authenticity Classifier
+# haawww: news classifier
 
-A comprehensive AI-powered platform for verifying news articles and detecting misinformation. Built with Next.js frontend and Python FastAPI backend.
+A simple AI-powered platform to check news and spot fake stuff.
 
-## 🚀 Features
+## what it does
 
-- **Instant News Verification**: Analyze news snippets in seconds
-- **Multi-Factor Analysis**: Source credibility, content analysis, fact-checking, and writing quality assessment
-- **Confidence Scoring**: Get percentage-based confidence scores for classifications
-- **Detailed Reasoning**: Understand why a news item was classified as FAKE or GENUINE
-- **Source Input**: Optional news source field for enhanced accuracy
-- **Modern UI**: Beautiful, responsive interface with dark mode support
-- **Real-time API**: Fast backend processing with comprehensive analysis
+- **fast news check**: Analyzes news in seconds.  
+- **multiple checks**: Evaluates the source, content, facts, and writing style.  
+- **confidence scores**: Gives a percentage on how real the news is.  
+- **detailed breakdown**: Explains why the news was flagged as fake or real.  
+- **optional source input**: Include the source for better accuracy.  
+- **clean ui**: Smooth, responsive interface.  
 
-## 🏗️ Architecture
+## tech stack
 
-```
-haawww/
-├── frontend/          # Next.js React application
-│   ├── app/          # App router components
-│   ├── public/       # Static assets
-│   └── package.json  # Frontend dependencies
-├── ml-backend/       # Python FastAPI backend
-│   ├── app/          # API application code
-│   ├── requirements.txt # Python dependencies
-│   └── run.py        # Startup script
-└── README.md         # Project documentation
-```
+### frontend
 
-## 🛠️ Technology Stack
+- next.js  
+- typescript  
+- tailwind css
+- recoil  
 
-### Frontend
-- **Next.js 14** - React framework with App Router
-- **TypeScript** - Type-safe development
-- **Tailwind CSS** - Utility-first CSS framework
-- **Lucide React** - Beautiful icons
-- **Responsive Design** - Mobile-first approach
+### backend
 
-### Backend
-- **FastAPI** - Modern Python web framework
-- **Pydantic** - Data validation
-- **Rule-based Classification** - Fast and explainable AI
-- **CORS Support** - Cross-origin resource sharing
+- just python
 
-## 🚀 Quick Start
+
+## local setup
 
 ### Prerequisites
-- Node.js 18+ and npm
-- Python 3.8+
-- Git
 
-### 1. Clone the Repository
+- node.js 22+ and npm  
+- python 3.8+  
+- git
+
+## 1. docker setup
+  assuming you have vscode and docker installed
+  
+  super minimal
+
+  just run :-
+  ```bash
+    git clone https://github.com/pulkit777exe/haawww
+    docker compose up
+  ```
+
+  and you are good to go
+
+
+## 2. normal setup
+### 1. clone the repository
+
 ```bash
 git clone <repository-url>
 cd haawww
 ```
-
-### 2. Start the Backend
+### 2(a). start the backend (windows)
 ```bash
 cd ml-backend
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate 
 pip install -r requirements.txt
 python run.py
 ```
+### 2(b). start the backend (mac / linux)
+```bash
+cd ml-backend
+python -m venv venv
+pip install -r requirements.txt
+python3 run.py
+```
 
-The backend will be available at `http://localhost:8000`
+Backend URL: http://localhost:8000
 
-### 3. Start the Frontend
+### 3. start the frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The frontend will be available at `http://localhost:3000`
+Frontend URL: http://localhost:3000
 
-## 📱 Usage
+## how to use
 
-1. **Enter News Text**: Paste any news snippet you want to verify
-2. **Add Source (Optional)**: Include the news source for better accuracy
-3. **Click Verify**: Get instant classification results
-4. **Review Analysis**: See detailed breakdown of the classification
+Enter news text – Paste any news snippet.
 
-## 🔍 Classification Algorithm
+Add source (optional) – Include the source for better accuracy.
 
-The system uses a multi-factor analysis approach:
+Hit verify – Get instant results.
 
-1. **Source Credibility (30%)**: Evaluates known reliable vs. questionable sources
-2. **Content Analysis (25%)**: Detects sensationalist language and exaggeration
-3. **Fact Checking (30%)**: Identifies suspicious claims and common fake news patterns
-4. **Writing Quality (15%)**: Assesses grammar and professional writing standards
+Research analysis – See a full breakdown of the classification.
 
-## 📊 Example Results
+## api docs
+oops! not yet
 
-### Fake News Example
+## wanna help?
+fork the repo
 ```
-Input: "Scientists discovered a cure for aging, and it will be available next year worldwide for free!"
+make a new branch: git checkout -b feature/cool-feature
 
-Classification: FAKE
-Confidence Score: 25%
-Reasoning: Source credibility is questionable. Content contains sensationalist language. Claims appear suspicious or unverified.
+commit your changes: git commit -m 'add cool feature'
+
+push to the branch: git push origin feature/cool-feature
+
+open a pull request
 ```
 
-### Genuine News Example
-```
-Input: "The Federal Reserve announced today that it will maintain current interest rates following its monthly policy meeting."
+## stuck?
+- open an issue on github
+- read the backend readme in ml-backend/readme.md
 
-Classification: GENUINE
-Confidence Score: 85%
-Reasoning: Content appears to be from reliable sources with balanced language and reasonable claims.
-```
 
-## 🧪 Testing
-
-### Test the API Directly
-```bash
-# Test fake news
-curl -X POST "http://localhost:8000/classify" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "text": "Scientists discovered a cure for aging, and it will be available next year worldwide for free!",
-    "source": "Natural News"
-  }'
-
-# Test genuine news
-curl -X POST "http://localhost:8000/classify" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "text": "The Federal Reserve announced today that it will maintain current interest rates following its monthly policy meeting.",
-    "source": "Reuters"
-  }'
-```
-
-### API Documentation
-Visit `http://localhost:8000/docs` for interactive API documentation.
-
-## 🔧 Customization
-
-### Adding New Sources
-Edit `ml-backend/app/app.py` to add trusted or questionable sources:
-```python
-trusted_sources = [
-    "bbc", "cnn", "reuters", "your-new-source"
-]
-
-questionable_sources = [
-    "infowars", "your-questionable-source"
-]
-```
-
-### Adjusting Classification Weights
-Modify the confidence calculation in the `classify_news` function:
-```python
-confidence_score = (
-    source_score * 0.3 +      # Source credibility
-    content_score * 0.25 +    # Content analysis
-    fact_score * 0.3 +        # Fact checking
-    style_score * 0.15        # Writing quality
-) * 100
-```
-
-## 🚀 Deployment
-
-### Backend Deployment
-1. Install dependencies: `pip install -r requirements.txt`
-2. Set environment variables if needed
-3. Run with production server: `uvicorn app.app:app --host 0.0.0.0 --port 8000`
-
-### Frontend Deployment
-1. Build the application: `npm run build`
-2. Deploy the `out` directory to your hosting service
-3. Update API endpoint URLs for production
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Built with modern web technologies for optimal performance
-- Rule-based AI approach for explainable and fast results
-- Designed for accessibility and user experience
-- Open-source architecture for community contributions
-
-## 📞 Support
-
-For questions or support:
-- Open an issue on GitHub
-- Check the API documentation at `/docs`
-- Review the backend README in `ml-backend/README.md`
-
----
-
-**Haawww** - Empowering informed decisions through reliable news verification 🛡️
+haawww: your news sidekick.
