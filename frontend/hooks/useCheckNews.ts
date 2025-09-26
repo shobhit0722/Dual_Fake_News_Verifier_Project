@@ -1,12 +1,7 @@
 import axios from "axios";
-// import { useSetRecoilState } from "recoil";
-// import { isCheckingState, resultState, errorState } from "@/store/newsAtom";
 
 export function useCheckNews() {
   const ML_BACKEND_URL = process.env.NEXT_PUBLIC_ML_BACKEND_URL || process.env.ML_BACKEND_URL;
-  // const setIsChecking = useSetRecoilState(isCheckingState);
-  // const setResult = useSetRecoilState(resultState);
-  // const setError = useSetRecoilState(errorState);
 
   const checkNews = async (newsInput: string, newsSource: string) => {
     if (!newsInput.trim()) {

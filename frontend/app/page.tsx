@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   CheckCircle,
   XCircle,
@@ -17,16 +19,18 @@ import {
   Shield,
   ChevronDown,
   Copy,
-  Share
+  Share,
+  Clock,
+  Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 type NewsResponse = {
   classification: string;
@@ -39,9 +43,166 @@ type NewsResponse = {
   research_data?: string;
 }
 
+type AnalysisMode = 'quick' | 'deep';
+
+// Mode Toggle Component
+const ModeToggle = ({ mode, setMode, themeClasses }) => {
+  return (
+    <Card className={`mb-6 ${themeClasses.card}`}>
+      <CardHeader>
+        <CardTitle className="text-lg">Choose Analysis Mode</CardTitle>
+        <CardDescription className={themeClasses.textMuted}>
+          Select how deeply you want to analyze this news content
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div 
+            className={`border-2 rounded-lg p-4 cursor-pointer transition-all hover:shadow-md ${
+              mode === 'quick' 
+                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20' 
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+            onClick={() => setMode('quick')}
+          >
+            <div className="flex items-center space-x-3">
+              <Zap className={`w-6 h-6 ${mode === 'quick' ? 'text-blue-600' : 'text-gray-500'}`} />
+              <div>
+                <h3 className={`font-semibold ${mode === 'quick' ? 'text-blue-800 dark:text-white' : 'text-gray-700 dark:text-gray-300'}`}>
+                  Quick Verify
+                </h3>
+                <p className={`text-sm mt-1 ${themeClasses.textMuted}`}>
+                  Fast AI classification with basic credibility check
+                </p>
+                <div className={`flex items-center mt-2 text-xs ${themeClasses.textMuted}`}>
+                  <Clock className="w-3 h-3 mr-1" />
+                  ~5-10 seconds
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div 
+            className={`border-2 rounded-lg p-4 cursor-pointer transition-all hover:shadow-md ${
+              mode === 'deep' 
+                ? 'border-purple-500 bg-purple-50 dark:bg-purple-950/20' 
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+            onClick={() => setMode('deep')}
+          >
+            <div className="flex items-center space-x-3">
+              <Search className={`w-6 h-6 ${mode === 'deep' ? 'text-purple-600' : 'text-gray-500'}`} />
+              <div>
+                <h3 className={`font-semibold ${mode === 'deep' ? 'text-purple-800 dark:text-white' : 'text-gray-700 dark:text-gray-300'}`}>
+                  Deep Research
+                </h3>
+                <p className={`text-sm mt-1 ${themeClasses.textMuted}`}>
+                  Comprehensive analysis with live research and fact-checking
+                </p>
+                <div className={`flex items-center mt-2 text-xs ${themeClasses.textMuted}`}>
+                  <Clock className="w-3 h-3 mr-1" />
+                  ~30-60 seconds
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+// News Form Component
+const NewsForm = ({ 
+  newsInput, 
+  setNewsInput, 
+  newsSource, 
+  setNewsSource, 
+  mode,
+  handleAnalyze,
+  isChecking, 
+  isResearching,
+  themeClasses 
+}) => {
+  const isLoading = isChecking || isResearching;
+
+  return (
+    <div className={`rounded-2xl border transition-colors p-8 mb-8 ${themeClasses.card}`}>
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
+            Enter news content to verify
+          </label>
+          <div className="relative">
+            <Textarea
+              value={newsInput}
+              onChange={(e) => setNewsInput(e.target.value)}
+              placeholder="Paste your news content here for verification..."
+              className={`min-h-[120px] text-base resize-none transition-colors rounded-xl ${themeClasses.input}`}
+              disabled={isLoading}
+            />
+            <div className={`absolute bottom-3 right-3 text-xs ${themeClasses.textMuted}`}>
+              {newsInput.length}/5000
+            </div>
+          </div>
+        </div>
+        
+        <div className="space-y-2">
+          <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
+            Source (optional)
+          </label>
+          <Input
+            value={newsSource}
+            onChange={(e) => setNewsSource(e.target.value)}
+            placeholder="e.g., CNN, BBC, Reuters"
+            className={`transition-colors rounded-xl ${themeClasses.input}`}
+            disabled={isLoading}
+          />
+        </div>
+        
+        <div className="flex gap-4 pt-2">
+          <Button
+            onClick={handleAnalyze}
+            disabled={!newsInput.trim() || isLoading}
+            className={`flex-1 font-medium shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl ${
+              mode === 'quick' 
+                ? themeClasses.button 
+                : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white'
+            }`}
+            size="lg"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                {mode === 'quick' ? 'Analyzing...' : 'Researching...'}
+              </>
+            ) : (
+              <>
+                {mode === 'quick' ? (
+                  <>
+                    <Zap className="w-4 h-4 mr-2" />
+                    Quick Verify
+                  </>
+                ) : (
+                  <>
+                    <FileSearch className="w-4 h-4 mr-2" />
+                    Deep Research
+                  </>
+                )}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export default function NewsVerificationApp() {
   const [newsInput, setNewsInput] = useState("");
   const [newsSource, setNewsSource] = useState("");
+  const [mode, setMode] = useState<AnalysisMode>('quick');
   const [isChecking, setIsChecking] = useState(false);
   const [isResearching, setIsResearching] = useState(false);
   const [result, setResult] = useState<NewsResponse | null>(null);
@@ -58,29 +219,6 @@ export default function NewsVerificationApp() {
   const [streamingAnswer, setStreamingAnswer] = useState("");
   const [isThinking, setIsThinking] = useState(false);
   const [thinkingComplete, setThinkingComplete] = useState(false);
-
-  const validateNewsWithAI = async (newsSnippet: string) => {
-    try {
-      const response = await fetch('/api/validate-ai', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ news_snippet: newsSnippet }),
-      });
-      
-      if (!response.ok) {
-        console.warn('AI validation service unavailable');
-        return "AI analysis service is currently unavailable. Please try again later.";
-      }
-      
-      const data = await response.json();
-      return data.analysis || "AI analysis completed but no detailed response available.";
-    } catch (error) {
-      console.error('AI validation error:', error);
-      return "AI analysis service is currently unavailable.";
-    }
-  };
 
   const researchNewsWithAI = async (newsSnippet: string, source: string = "") => {
     try {
@@ -154,13 +292,22 @@ export default function NewsVerificationApp() {
     }
   };
 
-  const checkNews = async () => {
+  const handleAnalyze = async () => {
     if (!newsInput.trim()) return;
 
-    setIsChecking(true);
-    setResult(null);
-    setError(null);
+    if (mode === 'quick') {
+      await handleQuickCheck();
+    } else {
+      await handleDeepResearch();
+    }
+  };
 
+  const handleDeepResearch = async () => {
+    if (!newsInput.trim()) return;
+
+    setIsResearching(true);
+    setExpandedSections(prev => ({ ...prev, thinking: false }));
+    
     try {
       const [classificationResponse, aiAnalysis, researchData] = await Promise.all([
         fetch('http://localhost:8000/classify', {
@@ -173,7 +320,6 @@ export default function NewsVerificationApp() {
             source: newsSource,
           }),
         }),
-        validateNewsWithAI(newsInput),
         researchNewsWithAI(newsInput, newsSource)
       ]);
 
@@ -191,39 +337,6 @@ export default function NewsVerificationApp() {
       
       setResult(enhancedResult);
     } catch (err) {
-      console.error('Error checking news:', err);
-      setError('Failed to verify news. Please try again.');
-    } finally {
-      setIsChecking(false);
-    }
-  };
-
-  const performResearch = async () => {
-    if (!newsInput.trim()) return;
-
-    setIsResearching(true);
-    setExpandedSections(prev => ({ ...prev, thinking: false }));
-    
-    try {
-      const researchData = await researchNewsWithAI(newsInput, newsSource);
-      
-      if (result) {
-        setResult({
-          ...result,
-          research_data: researchData
-        });
-      } else {
-        setResult({
-          classification: "RESEARCH",
-          confidence_score: 0,
-          reasoning: "Research mode - detailed investigation performed",
-          source_credibility: "Research in progress",
-          content_analysis: "Detailed research analysis",
-          fact_checking: "Comprehensive fact-checking performed",
-          research_data: researchData
-        });
-      }
-    } catch (err) {
       console.error('Research error:', err);
       setError('Research failed. Please try again.');
     } finally {
@@ -239,10 +352,6 @@ export default function NewsVerificationApp() {
       [section]: !prev[section]
     }));
   };
-
-  // const copyToClipboard = (text: string) => {
-  //   navigator.clipboard.writeText(text);
-  // };
 
   const getClassificationColor = (classification: string) => {
     if (classification === "RESEARCH") {
@@ -337,82 +446,21 @@ export default function NewsVerificationApp() {
       </header>
 
       <div className="max-w-6xl mx-auto px-6 py-8">
-        {/* Input Section */}
-        <div className={`rounded-2xl border transition-colors p-8 mb-8 ${themeClasses.card}`}>
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
-                Enter news content to verify
-              </label>
-              <div className="relative">
-                <Textarea
-                  value={newsInput}
-                  onChange={(e) => setNewsInput(e.target.value)}
-                  placeholder="Paste your news content here for verification..."
-                  className={`min-h-[120px] text-base resize-none transition-colors rounded-xl ${themeClasses.input}`}
-                  disabled={isChecking || isResearching}
-                />
-                <div className={`absolute bottom-3 right-3 text-xs ${themeClasses.textMuted}`}>
-                  {newsInput.length}/5000
-                </div>
-              </div>
-            </div>
-            
-            <div className="space-y-2">
-              <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
-                Source (optional)
-              </label>
-              <Input
-                value={newsSource}
-                onChange={(e) => setNewsSource(e.target.value)}
-                placeholder="e.g., CNN, BBC, Reuters"
-                className={`transition-colors rounded-xl ${themeClasses.input}`}
-                disabled={isChecking || isResearching}
-              />
-            </div>
-            
-            <div className="flex gap-4 pt-2">
-              <Button
-                onClick={checkNews}
-                disabled={!newsInput.trim() || isChecking || isResearching}
-                className={`flex-1 font-medium shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl ${themeClasses.button}`}
-                size="lg"
-              >
-                {isChecking ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    Analyzing...
-                  </>
-                ) : (
-                  <>
-                    Quick Check
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </>
-                )}
-              </Button>
-              
-              <Button
-                onClick={performResearch}
-                disabled={!newsInput.trim() || isChecking || isResearching}
-                variant="outline"
-                className={`flex-1 transition-all duration-200 rounded-xl ${themeClasses.buttonSecondary}`}
-                size="lg"
-              >
-                {isResearching ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    Researching...
-                  </>
-                ) : (
-                  <>
-                    <FileSearch className="w-4 h-4 mr-2" />
-                    Deep Research
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
+        {/* Mode Toggle */}
+        <ModeToggle mode={mode} setMode={setMode} themeClasses={themeClasses} />
+
+        {/* News Form Component */}
+        <NewsForm 
+          newsInput={newsInput}
+          setNewsInput={setNewsInput}
+          newsSource={newsSource}
+          setNewsSource={setNewsSource}
+          mode={mode}
+          handleAnalyze={handleAnalyze}
+          isChecking={isChecking}
+          isResearching={isResearching}
+          themeClasses={themeClasses}
+        />
 
         {/* Error Display */}
         {error && (
@@ -494,7 +542,11 @@ export default function NewsVerificationApp() {
                     </button>
                     {expandedSections.reasoning && (
                       <div className="px-4 pb-4">
-                        <p className={`${themeClasses.textSecondary} leading-relaxed`}>{result.reasoning}</p>
+                        <p className={`${themeClasses.textSecondary} leading-relaxed`}>
+                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                            {result.reasoning}
+                          </ReactMarkdown>
+                          </p>
                       </div>
                     )}
                   </div>
@@ -571,7 +623,9 @@ export default function NewsVerificationApp() {
                       </div>
                       <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
                         <p className={`${themeClasses.textSecondary} leading-relaxed whitespace-pre-wrap`}>
-                          {result.ai_analysis}
+                          <ReactMarkdown>
+                            {result.ai_analysis}
+                          </ReactMarkdown>
                         </p>
                       </div>
                     </div>
@@ -609,13 +663,15 @@ export default function NewsVerificationApp() {
                               </div>
                               <ChevronDown className={`w-4 h-4 transform transition-transform ${expandedSections.thinking ? 'rotate-180' : ''} ${themeClasses.textMuted}`} />
                             </button>
-                            
+                                
                             {expandedSections.thinking && (
                               <div className="px-3 pb-3">
                                 <div className={`p-3 rounded border ${isDarkMode ? 'bg-yellow-500/5 border-yellow-500/20' : 'bg-yellow-50 border-yellow-200'}`}>
                                   {streamingThoughts ? (
                                     <pre className={`text-xs ${themeClasses.textSecondary} whitespace-pre-wrap font-mono leading-relaxed`}>
-                                      {streamingThoughts}
+                                      <ReactMarkdown>
+                                        {streamingThoughts}
+                                      </ReactMarkdown>
                                       {isThinking && <span className="animate-pulse">|</span>}
                                     </pre>
                                   ) : (
@@ -647,13 +703,15 @@ export default function NewsVerificationApp() {
                           </div>
                         ) : (
                           <p className={`${themeClasses.textSecondary} leading-relaxed whitespace-pre-wrap`}>
+                            <ReactMarkdown> 
                             {streamingAnswer || 
-                             (typeof result?.research_data === 'string' 
-                               ? result.research_data 
-                               : result?.research_data 
-                                 ? JSON.stringify(result.research_data, null, 2)
-                                 : "Click 'Deep Research' button to perform comprehensive analysis."
-                             )}
+                              (typeof result?.research_data === 'string' 
+                                ? result.research_data 
+                                : result?.research_data 
+                                ? JSON.stringify(result.research_data, null, 2)
+                                : "Click 'Deep Research' button to perform comprehensive analysis."
+                              )}
+                              </ReactMarkdown>
                             {isResearching && streamingAnswer && <span className="animate-pulse">|</span>}
                           </p>
                         )}
