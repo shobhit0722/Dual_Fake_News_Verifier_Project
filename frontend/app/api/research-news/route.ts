@@ -10,12 +10,12 @@ const MODEL_NAME = "gemini-2.5-flash";
 
 interface NewsAnalysisResearch {
   news_snippet: string;
-  source: string;
+  source?: string;
 }
 
 function createResearchAnalysisPrompt(
   news_snippet: string,
-  source: string
+  source?: string
 ): string {
   return `
     Perform comprehensive research analysis on this news content:
@@ -23,17 +23,14 @@ function createResearchAnalysisPrompt(
     Content: "${news_snippet}"
     Source: "${source || "Not specified"}"
     
-    Provide detailed research including:
+    Then provide detailed research including:
     1. Historical context and background information
     2. Cross-reference with known credible sources
     3. Similar news stories or contradicting reports
     4. Expert opinions or official statements on the topic
-    5. Timeline analysis if applicable
-    6. Potential biases or motivations
-    7. Recommendations for further verification
-    8. Related topics or deeper investigation areas
-    
-    Format as a comprehensive research report.
+    5. Potential biases or motivations
+    6. Recommendations for further verification
+    7. Related topics or deeper investigation areas
     `.trim();
 }
 
@@ -83,7 +80,6 @@ export async function POST(request: NextRequest) {
               if (!part?.text) {
                 continue;
               } else if (part?.thought) {
-                // This is thinking content
                 thoughts += part.text;
                 const data = JSON.stringify({
                   type: 'thinking',
@@ -92,19 +88,31 @@ export async function POST(request: NextRequest) {
                 });
                 controller.enqueue(encoder.encode(`data: ${data}\n\n`));
               } else {
-                // This is answer content
-                answer += part.text;
-                const data = JSON.stringify({
-                  type: 'answer',
-                  content: part.text,
-                  fullAnswer: answer
-                });
-                controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+                try {
+                  // Try to parse the response as JSON
+                  const result = JSON.parse(part.text);
+                  answer = result.research;
+                  const data = JSON.stringify({
+                    type: 'answer',
+                    content: result.research,
+                    fullAnswer: result.research,
+                    recencyAnalysis: result.recencyAnalysis
+                  });
+                  controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+                } catch {
+                  // If not JSON, treat as regular text
+                  answer += part.text;
+                  const data = JSON.stringify({
+                    type: 'answer',
+                    content: part.text,
+                    fullAnswer: answer
+                  });
+                  controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+                }
               }
             }
           }
 
-          // Send completion signal
           const completionData = JSON.stringify({
             type: 'complete',
             thoughts: thoughts,

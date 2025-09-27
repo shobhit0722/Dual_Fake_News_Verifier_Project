@@ -1,4 +1,15 @@
-export type NewsResponse = {
+export type AnalysisMode = 'quick' | 'deep';
+
+export type ProcessingPhase = 'thinking' | 'analyzing' | 'loading' | 'idle';
+
+export interface ResearchData {
+  thoughts?: string;
+  sources: string[];
+  analysis_steps: string[];
+  [key: string]: unknown;
+}
+
+export interface NewsResponse {
   classification: string;
   confidence_score: number;
   reasoning: string;
@@ -6,18 +17,11 @@ export type NewsResponse = {
   content_analysis: string;
   fact_checking: string;
   ai_analysis?: string;
-  research_data?: string | object;
+  research_data?: string | ResearchData;
   timestamp?: Date;
   processing_time?: number;
-};
+}
 
-export type StreamingState = {
-  isActive: boolean;
-  content: string;
-  isComplete: boolean;
-  hasError: boolean;
-  errorMessage?: string;
-};
 
 export type ProcessingStatus = {
   checking: boolean;
@@ -34,4 +38,51 @@ export type UIState = {
   activeTab: string;
   showAdvancedOptions: boolean;
   isDarkMode: boolean;
+};
+
+export type StreamingResponse = 
+  | ThinkingStreamResponse 
+  | AnswerStreamResponse 
+  | CompleteStreamResponse 
+  | ErrorStreamResponse;
+
+export type StreamingState = {
+  isActive: boolean;
+  content?: string;
+  isComplete: boolean;
+  hasError: boolean;
+  errorMessage?: string;
+};
+
+export type StreamingPhase = 'thinking' | 'answer' | 'complete' | 'error';
+
+export interface BaseStreamingResponse {
+  type: StreamingPhase;
+  content?: string;
+}
+
+export interface ThinkingStreamResponse extends BaseStreamingResponse {
+  type: 'thinking';
+  fullThinking?: string;
+}
+
+export interface AnswerStreamResponse extends BaseStreamingResponse {
+  type: 'answer';
+  fullAnswer?: string;
+}
+
+export interface CompleteStreamResponse extends BaseStreamingResponse {
+  type: 'complete';
+  thoughts?: string;
+  research?: string;
+}
+
+export interface ErrorStreamResponse extends BaseStreamingResponse {
+  type: 'error';
+  error?: string;
+  message?: string;
+}
+
+export interface StreamingError extends ErrorStreamResponse {
+  status?: number;
 };

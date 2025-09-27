@@ -1,22 +1,32 @@
-import { useSetRecoilState } from "recoil";
-import { isthinking, isThinkingComplete, streamingThoughts, streamingAnswer } from "@/store/atoms/streamingAtoms";
+"use client";
+import { useAppDispatch } from "@/store/hooks";
+import { setResult } from "@/store/slices/newsSlice";
+import {
+  setThoughts,
+  setAnswer,
+  setCompleted,
+  setError,
+  resetProcessingState,
+} from "@/store/slices/processingSlice";
+import { NewsResponse } from "@/store/types";
 
 export function useResearchNewsWithAI() {
-  const setStreamingAnswer = useSetRecoilState(streamingAnswer);
-  const setStreamingThoughts = useSetRecoilState(streamingThoughts);
-  const setIsThinking = useSetRecoilState(isthinking);
-  const setThinkingComplete = useSetRecoilState(isThinkingComplete);
+  const dispatch = useAppDispatch();
 
-  const researchNewsWithAI = async (newsSnippet: string, source: string = "") => {
+  const researchNewsWithAI = async (
+    newsSnippet: string,
+    source: string = ""
+  ): Promise<{
+    thoughts: string;
+    research: string;
+  }> => {
     try {
-      setStreamingThoughts("");
-      setStreamingAnswer("");
-      setIsThinking(true);
-      setThinkingComplete(false);
+      dispatch(resetProcessingState());
+      dispatch(setCompleted(false));
 
       const response = await fetch("/api/research-news", {
         method: "POST",
-        body: JSON.stringify({ newsSnippet, source }),
+        body: JSON.stringify({ news_snippet: newsSnippet, source }),
         headers: { "Content-Type": "application/json" },
       });
 
@@ -31,6 +41,8 @@ export function useResearchNewsWithAI() {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let finalResearch = "";
+      let finalThoughts = "";
 
       while (true) {
         const { done, value } = await reader.read();
@@ -38,49 +50,75 @@ export function useResearchNewsWithAI() {
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
-        buffer = lines.pop() || ""; 
+        buffer = lines.pop() || "";
 
         for (const line of lines) {
           if (line.startsWith("data: ")) {
             try {
               const jsonData = line.slice(6).trim();
               if (jsonData === "[DONE]") {
-                setIsThinking(false);
-                setThinkingComplete(true);
+                dispatch(setCompleted(true));
                 break;
               }
 
               const data = JSON.parse(jsonData);
 
               if (data.type === "thinking") {
-                setStreamingThoughts(data.content || data.fullThinking || "");
+                finalThoughts = data.fullThinking || "";
+                dispatch(setThoughts(finalThoughts));
               } else if (data.type === "answer") {
-                setIsThinking(false);
-                setThinkingComplete(true);
-                setStreamingAnswer(data.content || data.fullAnswer || "");
+                finalResearch = data.fullAnswer || "";
+                dispatch(setAnswer(finalResearch));
               } else if (data.type === "complete") {
-                setIsThinking(false);
-                setThinkingComplete(true);
-                return data.research || data.content;
+                dispatch(setCompleted(true));
+                return {
+                  thoughts: data.thoughts || finalThoughts,
+                  research: data.research || finalResearch,
+                };
               } else if (data.type === "error") {
                 throw new Error(data.error || data.message || "Unknown error");
               }
             } catch (parseErr) {
               console.error("Error parsing streaming data:", parseErr);
+              dispatch(
+                setError({
+                  hasError: true,
+                  errorMessage: "Error parsing streaming data",
+                })
+              );
             }
           }
         }
       }
 
-      setIsThinking(false);
-      setThinkingComplete(true);
-      return "Research completed successfully.";
+      dispatch(setCompleted(true));
+      const newsResult: NewsResponse = {
+        classification: "RESEARCH",
+        confidence_score: 0,
+        reasoning: "Research mode - detailed investigation performed",
+        source_credibility: source || "Not specified",
+        content_analysis: "Detailed research analysis",
+        fact_checking: "Comprehensive fact-checking performed",
+        ai_analysis: finalResearch,
+        research_data: finalThoughts,
+        timestamp: new Date(),
+      };
+      dispatch(setResult(newsResult));
+      return {
+        thoughts: finalThoughts,
+        research: finalResearch,
+      };
     } catch (error) {
       console.error("Research error:", error);
-      setIsThinking(false);
-      setThinkingComplete(false);
-      setStreamingThoughts("");
-      setStreamingAnswer("");
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
+      dispatch(
+        setError({
+          hasError: true,
+          errorMessage,
+        })
+      );
+      dispatch(setCompleted(false));
       throw error;
     }
   };

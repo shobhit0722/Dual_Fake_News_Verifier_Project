@@ -1,9 +1,9 @@
-import axios from "axios";
+import { useCallback } from "react";
 
 export function useCheckNews() {
   const ML_BACKEND_URL = process.env.NEXT_PUBLIC_ML_BACKEND_URL || process.env.ML_BACKEND_URL;
 
-  const checkNews = async (newsInput: string, newsSource: string) => {
+  const checkNews = useCallback(async (newsInput: string, newsSource: string = "") => {
     if (!newsInput.trim()) {
       throw new Error("News input cannot be empty");
     }
@@ -13,34 +13,38 @@ export function useCheckNews() {
     }
 
     try {
-      const response = await axios.post(
-        `${ML_BACKEND_URL}/classify`,
-        {
+      const response = await fetch(`${ML_BACKEND_URL}/classify`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
           text: newsInput,
           source: newsSource,
-        },
-        {
-          timeout: 30000, // 30 second timeout
-        }
-      );
+        }),
+      });
 
-      if (!response.data) {
+      if (!response.ok) {
+        throw new Error(`Classification failed: ${response.status} ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      
+      if (!data) {
         throw new Error("No response from classification service");
       }
 
-      return response.data;
+      return data;
     } catch (error) {
       console.error("Classification error:", error);
-      if (axios.isAxiosError(error)) {
-        if (error.response) {
-          throw new Error(`Classification failed: ${error.response.status} ${error.response.statusText}`);
-        } else if (error.request) {
-          throw new Error("Classification service is unreachable");
-        }
+      
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        throw new Error("Classification service is unreachable");
       }
-      throw new Error("Classification service error");
+      
+      throw error instanceof Error ? error : new Error("Classification service error");
     }
-  };
+  }, [ML_BACKEND_URL]);
 
   return { checkNews };
 }

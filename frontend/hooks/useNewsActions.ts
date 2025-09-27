@@ -1,102 +1,164 @@
-import { useRecoilState, useSetRecoilState } from "recoil";
-import { newsInputAtom, newsSourceAtom } from "@/store/atoms/newsAtoms";
-import { checkingAtom, researchingAtom, thinkingAtom, thinkingCompleteAtom } from "@/store/atoms/statusAtoms";
-import { resultAtom, errorAtom } from "@/store/atoms/resultAtoms";
+import { useCallback } from "react";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setAnalyzing, setResult } from "@/store/slices/newsSlice";
+import { 
+  setError, 
+  resetProcessingState,
+  setCompleted 
+} from "@/store/slices/processingSlice";
 import { useCheckNews } from "@/hooks/useCheckNews";
-import { useValidateNewsWithAI } from "@/hooks/useValidateNews";
 import { useResearchNewsWithAI } from "@/hooks/useResearchNews";
-import { NewsResponse } from "@/store";
+import { NewsResponse } from "@/store/types";
 
 export function useNewsActions() {
-  const [newsInput] = useRecoilState(newsInputAtom);
-  const [newsSource] = useRecoilState(newsSourceAtom);
-  const setIsChecking = useSetRecoilState(checkingAtom);
-  const setIsResearching = useSetRecoilState(researchingAtom);
-  const setIsThinking = useSetRecoilState(thinkingAtom);
-  const setThinkingComplete = useSetRecoilState(thinkingCompleteAtom);
-  const setResult = useSetRecoilState(resultAtom);
-  const setError = useSetRecoilState(errorAtom);
-
+  const dispatch = useAppDispatch();
+  const { newsInput, newsSource, mode } = useAppSelector((state) => state.news);
+  
   const { checkNews: checkNewsFunction } = useCheckNews();
-  const { validateNewsWithAI } = useValidateNewsWithAI();
   const { researchNewsWithAI } = useResearchNewsWithAI();
 
-  const checkNews = async () => {
+  const performQuickAnalysis = useCallback(async () => {
     if (!newsInput.trim()) {
-      setError("Please enter news content to verify");
+      dispatch(setError({ 
+        hasError: true, 
+        errorMessage: "Please enter news content to verify" 
+      }));
       return;
     }
 
-    setIsChecking(true);
-    setResult(null);
-    setError(null);
+    dispatch(setAnalyzing(true));
+    dispatch(resetProcessingState());
 
     try {
-      const [classificationData, aiAnalysis, researchData] = await Promise.all([
+      const classificationData = await checkNewsFunction(newsInput, newsSource);
+      
+      const result: NewsResponse = {
+        classification: classificationData.classification,
+        confidence_score: classificationData.confidence_score,
+        reasoning: classificationData.reasoning,
+        source_credibility: classificationData.source_credibility,
+        content_analysis: classificationData.content_analysis,
+        fact_checking: classificationData.fact_checking,
+        ai_analysis: "",
+        research_data: "",
+        timestamp: new Date(),
+      };
+
+      dispatch(setResult(result));
+    } catch (err) {
+      console.error("Quick analysis error:", err);
+      const errorMessage = err instanceof Error ? err.message : "Failed to verify news. Please try again.";
+      dispatch(setError({ 
+        hasError: true, 
+        errorMessage 
+      }));
+    } finally {
+      dispatch(setAnalyzing(false));
+    }
+  }, [newsInput, newsSource, dispatch, checkNewsFunction]);
+
+  const performDeepAnalysis = useCallback(async () => {
+    if (!newsInput.trim()) {
+      dispatch(setError({ 
+        hasError: true, 
+        errorMessage: "Please enter news content to research" 
+      }));
+      return;
+    }
+
+    dispatch(setAnalyzing(true));
+    dispatch(resetProcessingState());
+    dispatch(setCompleted(false));
+
+    try {
+      const [classificationData, researchResult] = await Promise.all([
         checkNewsFunction(newsInput, newsSource),
-        validateNewsWithAI(newsInput).catch(err => {
-          console.error("AI validation error:", err);
-          return "AI analysis unavailable";
-        }),
         researchNewsWithAI(newsInput, newsSource).catch(err => {
           console.error("Research error:", err);
-          return "Research data unavailable";
+          return { thoughts: "Research unavailable", research: "Research data unavailable" };
         }),
       ]);
 
-      const enhancedResult: NewsResponse = {
-        ...classificationData,
-        ai_analysis: aiAnalysis,
-        research_data: researchData,
+      const result: NewsResponse = {
+        classification: classificationData.classification,
+        confidence_score: classificationData.confidence_score,
+        reasoning: classificationData.reasoning,
+        source_credibility: classificationData.source_credibility,
+        content_analysis: classificationData.content_analysis,
+        fact_checking: classificationData.fact_checking,
+        ai_analysis: researchResult.research,
+        research_data: researchResult.thoughts,
+        timestamp: new Date(),
       };
 
-      setResult(enhancedResult);
+      dispatch(setResult(result));
     } catch (err) {
-      console.error("Error checking news:", err);
-      const errorMessage = err instanceof Error ? err.message : "Failed to verify news. Please try again.";
-      setError(errorMessage);
+      console.error("Deep analysis error:", err);
+      const errorMessage = err instanceof Error ? err.message : "Deep analysis failed. Please try again.";
+      dispatch(setError({ 
+        hasError: true, 
+        errorMessage 
+      }));
     } finally {
-      setIsChecking(false);
+      dispatch(setAnalyzing(false));
+      dispatch(setCompleted(true));
     }
-  };
+  }, [newsInput, newsSource, dispatch, checkNewsFunction, researchNewsWithAI]);
 
-  const performResearch = async () => {
+  const performResearchOnly = useCallback(async () => {
     if (!newsInput.trim()) {
-      setError("Please enter news content to research");
+      dispatch(setError({ 
+        hasError: true, 
+        errorMessage: "Please enter news content to research" 
+      }));
       return;
     }
 
-    setIsResearching(true);
-    setIsThinking(true);
-    setThinkingComplete(false);
-    setError(null);
+    dispatch(setAnalyzing(true));
+    dispatch(resetProcessingState());
+    dispatch(setCompleted(false));
 
     try {
-      const researchData = await researchNewsWithAI(newsInput, newsSource);
+      const researchResult = await researchNewsWithAI(newsInput, newsSource);
       
-      setResult((prev) =>
-        prev
-          ? { ...prev, research_data: researchData }
-          : {
-              classification: "RESEARCH",
-              confidence_score: 0,
-              reasoning: "Research mode - detailed investigation performed",
-              source_credibility: "Research in progress",
-              content_analysis: "Detailed research analysis",
-              fact_checking: "Comprehensive fact-checking performed",
-              research_data: researchData,
-            }
-      );
+      const result: NewsResponse = {
+        classification: "RESEARCH",
+        confidence_score: 0,
+        reasoning: "Research mode - detailed investigation performed",
+        source_credibility: "Research in progress",
+        content_analysis: "Detailed research analysis",
+        fact_checking: "Comprehensive fact-checking performed",
+        ai_analysis: researchResult.research,
+        research_data: researchResult.thoughts,
+        timestamp: new Date(),
+      };
+
+      dispatch(setResult(result));
     } catch (err) {
       console.error("Research error:", err);
       const errorMessage = err instanceof Error ? err.message : "Research failed. Please try again.";
-      setError(errorMessage);
+      dispatch(setError({ 
+        hasError: true, 
+        errorMessage 
+      }));
     } finally {
-      setIsResearching(false);
-      setIsThinking(false);
-      setThinkingComplete(true);
+      dispatch(setAnalyzing(false));
+      dispatch(setCompleted(true));
     }
-  };
+  }, [newsInput, newsSource, dispatch, researchNewsWithAI]);
 
-  return { checkNews, performResearch };
+  const handleAnalyze = useCallback(async () => {
+    if (mode === 'quick') {
+      await performQuickAnalysis();
+    } else {
+      await performDeepAnalysis();
+    }
+  }, [mode, performQuickAnalysis, performDeepAnalysis]);
+
+  return { 
+    handleAnalyze,
+    performQuickAnalysis, 
+    performDeepAnalysis,
+    performResearchOnly 
+  };
 }

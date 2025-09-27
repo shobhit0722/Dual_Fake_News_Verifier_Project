@@ -1,72 +1,105 @@
 "use client";
-import { Loader2, Search } from "lucide-react";
-import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
-import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setInput, setSourceUrl } from "@/store/slices/newsSlice";
+import { Loader2, ArrowRight, Zap, FileSearch } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { AnalysisMode } from "@/store/types";
+import { ThemeClasses } from "@/hooks/useThemeClasses";
 
 interface NewsFormProps {
-  handleSubmit: () => void;
+  newsInput: string;
+  setNewsInput: (value: string) => void;
+  newsSource: string;
+  setNewsSource: (value: string) => void;
+  mode: AnalysisMode;
+  handleAnalyze: () => void;
+  isChecking: boolean;
+  isResearching: boolean;
+  themeClasses: ThemeClasses;
 }
 
-export const NewsForm = ({ handleSubmit }: NewsFormProps) => {
-  const dispatch = useAppDispatch();
-  const newsInput = useAppSelector(state => state.news.input);
-  const sourceUrl = useAppSelector(state => state.news.sourceUrl);
-  const isLoading = useAppSelector(state => state.ui.loading);
-  const mode = useAppSelector(state => state.news.mode);
+export default function NewsForm({ 
+  newsInput, 
+  setNewsInput, 
+  newsSource, 
+  setNewsSource, 
+  mode, 
+  handleAnalyze, 
+  isChecking, 
+  isResearching, 
+  themeClasses 
+}: NewsFormProps) {
+  const isLoading = isChecking || isResearching;
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
-      <Card>
-        <CardContent className="pt-6">
-          <div className="space-y-4">
-            <div className="text-md text-gray-500 dark:text-gray-400">
-              Paste the news article or snippet you want to analyze below.
-            </div>
+    <div className={`rounded-2xl border transition-colors p-8 mb-8 ${themeClasses.card}`}>
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
+            Enter news content to verify
+          </label>
+          <div className="relative">
             <Textarea
-              placeholder="Enter news article or snippet to analyze..."
               value={newsInput}
-              onChange={(e) => dispatch(setInput(e.target.value))}
-              rows={6}
-              className="resize-none"
+              onChange={(e) => setNewsInput(e.target.value)}
+              placeholder="Paste your news content here for verification..."
+              className={`min-h-[120px] text-base resize-none transition-colors rounded-xl ${themeClasses.input}`}
               disabled={isLoading}
             />
-            
-            <div className="text-md text-gray-500 dark:text-gray-400">
-              Source URL(optional)
+            <div className={`absolute bottom-3 right-3 text-xs ${themeClasses.textMuted}`}>
+              {newsInput.length}/5000
             </div>
-            <Input
-              type="url"
-              placeholder="Source URL (optional)"
-              value={sourceUrl}
-              onChange={(e) => dispatch(setSourceUrl(e.target.value))}
-              disabled={isLoading}
-            />
-            
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isLoading || !newsInput.trim()}
-              size="lg"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  {mode === 'quick' ? 'Analyzing...' : 'Researching...'}
-                </>
-              ) : (
-                <>
-                  <Search className="w-4 h-4 mr-2" />
-                  {mode === 'quick' ? 'Analyze' : 'Research'}
-                </>
-              )}
-            </Button>
           </div>
-        </CardContent>
-      </Card>
-    </form>
+        </div>
+        
+        <div className="space-y-2">
+          <label className={`text-sm font-medium ${themeClasses.textSecondary}`}>
+            Source (optional)
+          </label>
+          <Input
+            value={newsSource}
+            onChange={(e) => setNewsSource(e.target.value)}
+            placeholder="e.g., CNN, BBC, Reuters"
+            className={`transition-colors rounded-xl ${themeClasses.input}`}
+            disabled={isLoading}
+          />
+        </div>
+        
+        <div className="flex gap-4 pt-2">
+          <Button
+            onClick={handleAnalyze}
+            disabled={!newsInput.trim() || isLoading}
+            className={`flex-1 font-medium shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl ${
+              mode === 'quick' 
+                ? themeClasses.button 
+                : 'bg-[#2b7efe] text-white'
+            }`}
+            size="lg"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                {mode === 'quick' ? 'Analyzing...' : 'Researching...'}
+              </>
+            ) : (
+              <>
+                {mode === 'quick' ? (
+                  <>
+                    <Zap className="w-4 h-4 mr-2" />
+                    Quick Verify
+                  </>
+                ) : (
+                  <>
+                    <FileSearch className="w-4 h-4 mr-2" />
+                    Deep Research
+                  </>
+                )}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
-};
+}
