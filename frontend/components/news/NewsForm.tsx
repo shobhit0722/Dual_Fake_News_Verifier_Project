@@ -72,7 +72,7 @@ export default function NewsForm({
             className={`flex-1 font-medium shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl ${
               mode === 'quick' 
                 ? themeClasses.button 
-                : 'bg-[#2b7efe] text-white'
+                : 'bg-[#bc856e] hover:bg-[#bc856e]/80 text-white'
             }`}
             size="lg"
           >

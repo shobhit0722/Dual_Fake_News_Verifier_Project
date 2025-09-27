@@ -54,7 +54,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create a readable stream
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
@@ -89,7 +88,6 @@ export async function POST(request: NextRequest) {
                 controller.enqueue(encoder.encode(`data: ${data}\n\n`));
               } else {
                 try {
-                  // Try to parse the response as JSON
                   const result = JSON.parse(part.text);
                   answer = result.research;
                   const data = JSON.stringify({
@@ -100,7 +98,6 @@ export async function POST(request: NextRequest) {
                   });
                   controller.enqueue(encoder.encode(`data: ${data}\n\n`));
                 } catch {
-                  // If not JSON, treat as regular text
                   answer += part.text;
                   const data = JSON.stringify({
                     type: 'answer',

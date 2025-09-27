@@ -115,27 +115,27 @@ export default function ResultsDisplay({
 
       {/* Main Content */}
       <div className="p-8">
-        <Tabs defaultValue="analysis" className={`w-full ${themeClasses.text}`}>
-          <TabsList className={`grid w-full grid-cols-3 rounded-2xl p-1 shadow-inner ${isDarkMode ? 'bg-[#1e1f1e]' : 'bg-[#f8f8f9]'}`}>
+        <Tabs defaultValue="analysis" className={`w-full ${themeClasses.textMuted}`}>
+          <TabsList className={`grid w-full grid-cols-3 rounded-2xl p-1 shadow-inner ${themeClasses.card} ${isDarkMode ? 'bg-[#1e1f1e]' : 'bg-[#f8f8f9]'}`}>
             <TabsTrigger
               value="analysis"
-              className="rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
+              className="flex justify-center items-center py-2 rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
             >
-              <Info className="w-4 h-4 mr-2" />
-              Analysis
+              <Info className="w-8 h-8 mr-2" />
+              <div>Analysis</div>
             </TabsTrigger>
             <TabsTrigger
               value="ai"
-              className="rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
+              className="flex justify-center items-center py-2 rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
             >
-              <Brain className="w-4 h-4 mr-2" />
+              <Brain className="w-8 h-8 mr-2" />
               AI Insights
             </TabsTrigger>
             <TabsTrigger
               value="research"
-              className="rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
+              className="flex justify-center items-center py-2 rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
             >
-              <BookOpen className="w-4 h-4 mr-2" />
+              <BookOpen className="w-8 h-8 mr-2" />
               Research
             </TabsTrigger>
           </TabsList>
@@ -265,7 +265,7 @@ export default function ResultsDisplay({
           <TabsContent value="ai" className="mt-8">
             <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-gradient-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent' : 'bg-gradient-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent'}`}>
               <div className="p-8">
-                <div className="flex items-center space-x-4 mb-6">
+                <div className={`flex items-center space-x-4 mb-6`}>
                   <div className={`p-3 rounded-2xl ${isDarkMode ? 'bg-[#2b7efe]/10' : 'bg-[#2b7efe]/10'}`}>
                     <Brain className={`w-6 h-6 text-[#2b7efe]`} />
                   </div>
