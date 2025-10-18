@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 export function useCheckNews() {
-  const ML_BACKEND_URL = process.env.NEXT_PUBLIC_ML_BACKEND_URL || process.env.ML_BACKEND_URL;
+  const ML_BACKEND_URL = process.env.NEXT_PUBLIC_ML_BACKEND_URL;
 
   const checkNews = useCallback(async (newsInput: string, newsSource: string = "") => {
     if (!newsInput.trim()) {

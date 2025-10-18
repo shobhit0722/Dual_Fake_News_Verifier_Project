@@ -12,21 +12,22 @@ import ModeToggle from "@/components/news/ModeToggle";
 import NewsForm from "@/components/news/NewsForm";
 import ErrorDisplay from "@/components/ErrorDisplay";
 import ResultsDisplay from "@/components/news/ResultDisplay";
+import { RootState } from "@/store";
 
 export default function Page() {
   const dispatch = useAppDispatch();
 
   const { mode, newsInput, newsSource, result, isAnalyzing } = useAppSelector(
-    (state) => state.news
+    (state: RootState) => state.news
   );
-  const { isDarkMode, expandedSections } = useAppSelector((state) => state.ui);
+  const { isDarkMode, expandedSections } = useAppSelector((state: RootState) => state.ui);
   const {
     thoughts,
     answer,
     isCompleted,
     hasError,
     errorMessage,
-  } = useAppSelector((state) => state.processing);
+  } = useAppSelector((state: RootState) => state.processing);
 
   const { handleAnalyze } = useNewsActions();
   const { themeClasses } = useTheme(isDarkMode);
