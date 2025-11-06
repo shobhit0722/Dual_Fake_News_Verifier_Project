@@ -74,7 +74,6 @@ export default function ResultsDisplay({
 
   return (
     <Card className={`rounded-2xl border shadow-lg ${themeClasses.card}`}>
-      {/* Results Header */}
       {result && (
         <div className="p-8 pb-6 text-center border-b border-gray-200 dark:border-gray-700">
           <div
@@ -113,7 +112,6 @@ export default function ResultsDisplay({
         </div>
       )}
 
-      {/* Main Content */}
       <div className="p-8">
         <Tabs defaultValue="analysis" className={`w-full ${themeClasses.textMuted}`}>
           <TabsList className={`grid w-full grid-cols-3 rounded-2xl p-1 shadow-inner ${themeClasses.card} ${isDarkMode ? 'bg-[#1e1f1e]' : 'bg-[#f8f8f9]'}`}>
@@ -140,9 +138,7 @@ export default function ResultsDisplay({
             </TabsTrigger>
           </TabsList>
 
-          {/* Analysis Tab */}
           <TabsContent value="analysis" className="space-y-6 mt-8">
-            {/* Reasoning Section */}
             {result?.reasoning && (
               <div className={`rounded-2xl border shadow-sm transition-all hover:shadow-md ${themeClasses.card}`}>
                 <button
@@ -175,7 +171,6 @@ export default function ResultsDisplay({
             )}
 
             <div className="grid gap-6">
-              {/* Source Credibility */}
               {result?.source_credibility && (
                 <div className={`rounded-2xl border shadow-sm transition-all hover:shadow-md ${themeClasses.card}`}>
                   <button
@@ -203,7 +198,6 @@ export default function ResultsDisplay({
                 </div>
               )}
               
-              {/* Content Analysis */}
               {result?.content_analysis && (
                 <div className={`rounded-2xl border shadow-sm transition-all hover:shadow-md ${themeClasses.card}`}>
                   <button
@@ -231,7 +225,6 @@ export default function ResultsDisplay({
                 </div>
               )}
               
-              {/* Fact Checking */}
               {result?.fact_checking && (
                 <div className={`rounded-2xl border shadow-sm transition-all hover:shadow-md ${themeClasses.card}`}>
                   <button
@@ -261,9 +254,8 @@ export default function ResultsDisplay({
             </div>
           </TabsContent>
           
-          {/* AI Tab */}
           <TabsContent value="ai" className="mt-8">
-            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-gradient-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent' : 'bg-gradient-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent'}`}>
+            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent' : 'bg-gradient-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent'}`}>
               <div className="p-8">
                 <div className={`flex items-center space-x-4 mb-6`}>
                   <div className={`p-3 rounded-2xl ${isDarkMode ? 'bg-[#2b7efe]/10' : 'bg-[#2b7efe]/10'}`}>
@@ -290,9 +282,8 @@ export default function ResultsDisplay({
             </div>
           </TabsContent>
           
-          {/* Research Tab */}
           <TabsContent value="research" className="mt-8">
-            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-gradient-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent' : 'bg-gradient-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent'}`}>
+            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent' : 'bg-gradient-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent'}`}>
               <div className="p-8">
                 <div className="flex items-center space-x-4 mb-6">
                   <div className={`p-3 rounded-2xl ${isDarkMode ? 'bg-[#bc856e]/10' : 'bg-[#bc856e]/10'}`}>
@@ -307,7 +298,6 @@ export default function ResultsDisplay({
                   </Badge>
                 </div>
 
-                {/* Thinking Phase */}
                 {(isAnalyzing || thoughts) && (
                   <div className="mb-8">
                     <div className={`rounded-2xl border shadow-sm transition-all ${themeClasses.card}`}>
@@ -358,7 +348,6 @@ export default function ResultsDisplay({
                   </div>
                 )}
 
-                {/* Research Results */}
                 <div className="space-y-8">
                   {isAnalyzing && !answer && !result?.research_data ? (
                     <div className={`flex items-center space-x-4 p-8 rounded-2xl border-2 border-dashed ${isDarkMode ? 'border-gray-600 bg-[#1e1f1e]/50' : 'border-gray-300 bg-gray-50/50'}`}>
@@ -402,7 +391,6 @@ export default function ResultsDisplay({
                         if (researchData.recencyAnalysis && researchData.research) {
                           return (
                             <div className="space-y-8">
-                              {/* Temporal Analysis Card */}
                               <div className={`rounded-2xl border p-6 shadow-sm ${isDarkMode ? 'bg-[#2b7efe]/5 border-[#2b7efe]/20' : 'bg-[#2b7efe]/5 border-[#2b7efe]/20'}`}>
                                 <h4 className="text-lg font-bold mb-4 flex items-center space-x-3">
                                   <Clock className="w-5 h-5 text-[#2b7efe]" />
@@ -436,7 +424,6 @@ export default function ResultsDisplay({
                                 </div>
                               </div>
 
-                              {/* Research Content */}
                               <div className={`p-6 rounded-2xl ${isDarkMode ? 'bg-[#1e1f1e]/50' : 'bg-white/50'} backdrop-blur-sm border ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
                                 <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
                                   <ReactMarkdown remarkPlugins={[remarkGfm]}>

@@ -1,23 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Rock_Salt } from "next/font/google";
 import "./globals.css";
 import { RootPageLayout } from "@/components/RootLayout";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+import localFont from 'next/font/local'
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const rockSalt = Rock_Salt({
-  weight: "400",
-  variable: "--font-rock-salt",
-  subsets: ["latin"],
-});
+const spratFont = localFont({
+  src: [
+    {
+      path: './fonts/Sprat_Variable.ttf',
+    }
+  ],
+  variable: '--font-my-font',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: "haawww",
@@ -32,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${rockSalt.variable} antialiased`}
+        className={`${spratFont.variable} ${spratFont.variable} ${spratFont.variable} antialiased`}
       >
         <RootPageLayout>
           {children}
