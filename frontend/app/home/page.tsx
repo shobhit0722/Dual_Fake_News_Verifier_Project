@@ -21,14 +21,11 @@ export default function Page() {
   const { mode, newsInput, newsSource, result, isAnalyzing } = useAppSelector(
     (state: RootState) => state.news
   );
-  const { isDarkMode, expandedSections } = useAppSelector((state: RootState) => state.ui);
-  const {
-    thoughts,
-    answer,
-    isCompleted,
-    hasError,
-    errorMessage,
-  } = useAppSelector((state: RootState) => state.processing);
+  const { isDarkMode, expandedSections } = useAppSelector(
+    (state: RootState) => state.ui
+  );
+  const { thoughts, answer, isCompleted, hasError, errorMessage } =
+    useAppSelector((state: RootState) => state.processing);
 
   const { handleAnalyze } = useNewsActions();
   const { themeClasses } = useTheme(isDarkMode);
@@ -46,12 +43,13 @@ export default function Page() {
     <div
       className={`min-h-screen transition-colors duration-300 ${themeClasses.bg} ${themeClasses.text}`}
     >
+      <Navbar />
+
       <Header
         isDarkMode={isDarkMode}
         onToggleDarkMode={handleToggleDarkMode}
         themeClasses={themeClasses}
       />
-      <Navbar />
 
       <main className="max-w-6xl mx-auto px-6 py-8 space-y-6">
         <ModeToggle

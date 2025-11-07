@@ -1,11 +1,22 @@
+"use client";
 import { Brain, X } from "lucide-react";
-import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  useScroll,
+  useMotionValueEvent,
+  AnimatePresence,
+} from "framer-motion";
 import { useState } from "react";
+import { ThemeToggleButton } from "./skiper/ModeToogle";
+import { cn } from "@/lib/utils";
+import { useTheme } from "next-themes";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { scrollY } = useScroll();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setIsScrolled(latest > 50);
@@ -14,7 +25,10 @@ const Navbar = () => {
   const navItems = [
     { title: "Prices", redirect: "/prices" },
     { title: "Research", redirect: "/home" },
-    { title: "Documentation", redirect: "https://github.com/pulkit777exe/haawww/blob/main/README.md" }
+    {
+      title: "Documentation",
+      redirect: "https://github.com/pulkit777exe/haawww/blob/main/README.md",
+    },
   ];
 
   const toggleMobileMenu = () => {
@@ -24,19 +38,22 @@ const Navbar = () => {
   return (
     <>
       <motion.header
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-2xl px-4"
+        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-4xl px-4 inset-shadow-sm"
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
         <motion.div
-          className={`
-            relative rounded-full backdrop-blur-md transition-all duration-300
-            ${isScrolled 
-              ? "bg-white/90 shadow-lg border border-gray-200/50" 
+          className={cn(
+            "relative rounded-full backdrop-blur-md transition-all duration-300",
+            isScrolled
+              ? isDark
+                ? "bg-white/10 shadow-lg border border-white/20 shadow-black/20"
+                : "bg-white/90 shadow-lg border border-gray-200/50"
+              : isDark
+              ? "bg-white/5 shadow-md border border-white/10 shadow-black/10"
               : "bg-white/70 shadow-md border border-gray-200/30"
-            }
-          `}
+          )}
           layout
         >
           <div className="flex items-center justify-between px-6 py-3">
@@ -46,38 +63,81 @@ const Navbar = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
             >
-              <Brain className="w-5 h-5 text-black" />
-              <span className="font-semibold text-base sm:inline">Haawww</span>
+              <Brain
+                className={cn(
+                  "w-5 h-5 transition-colors",
+                  isDark ? "text-white" : "text-black"
+                )}
+              />
+              <span
+                className={cn(
+                  "font-semibold text-base sm:inline transition-colors",
+                  isDark ? "text-white" : "text-black"
+                )}
+              >
+                Haawww
+              </span>
             </motion.a>
-            
+
             <nav className="hidden md:flex items-center gap-1">
               {navItems.map((item) => (
                 <motion.a
                   key={item.title}
                   href={item.redirect}
-                  className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black rounded-full transition-colors relative"
-                  whileHover={{ 
-                    backgroundColor: "rgba(0, 0, 0, 0.05)",
+                  className={cn(
+                    "px-4 py-2 text-sm font-medium rounded-full transition-colors relative",
+                    isDark
+                      ? "text-gray-300 hover:text-white"
+                      : "text-gray-600 hover:text-black"
+                  )}
+                  whileHover={{
+                    backgroundColor: isDark
+                      ? "rgba(255, 255, 255, 0.1)"
+                      : "rgba(0, 0, 0, 0.05)",
                   }}
                   whileTap={{ scale: 0.95 }}
                 >
                   {item.title}
                 </motion.a>
               ))}
+              <motion.button className="flex items-center">
+                <span
+                  className={cn(
+                    "transition-colors",
+                    isDark ? "text-gray-600" : "text-gray-400"
+                  )}
+                >
+                  <span className="px-2">|</span>
+                </span>
+                <div>
+                  <ThemeToggleButton />
+                </div>
+              </motion.button>
             </nav>
 
             <motion.button
-              className="md:hidden p-2 hover:bg-gray-100 rounded-full transition-colors"
+              className={cn(
+                "md:hidden p-2 rounded-full transition-colors",
+                isDark ? "hover:bg-white/10" : "hover:bg-gray-100"
+              )}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               aria-label="Menu"
               onClick={toggleMobileMenu}
             >
               {isMobileMenuOpen ? (
-                <X className="w-5 h-5" />
+                <X
+                  className={cn(
+                    "w-5 h-5",
+                    isDark ? "text-white" : "text-black"
+                  )}
+                />
               ) : (
                 <svg
-                  className="w-5 h-5"
+                  className={cn(
+                    "w-5 h-5",
+                    isDark ? "text-white" : "text-black"
+                  )}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -99,7 +159,10 @@ const Navbar = () => {
         {isMobileMenuOpen && (
           <>
             <motion.div
-              className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 md:hidden"
+              className={cn(
+                "fixed inset-0 backdrop-blur-sm z-40 md:hidden",
+                isDark ? "bg-black/40" : "bg-black/20"
+              )}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -113,13 +176,25 @@ const Navbar = () => {
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
               transition={{ duration: 0.2 }}
             >
-              <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-gray-200/50 overflow-hidden">
+              <div
+                className={cn(
+                  "backdrop-blur-md rounded-2xl shadow-xl border overflow-hidden",
+                  isDark
+                    ? "bg-slate-800/95 border-white/10 shadow-black/20"
+                    : "bg-white/95 border-gray-200/50"
+                )}
+              >
                 <nav className="py-2">
                   {navItems.map((item, index) => (
                     <motion.a
                       key={item.title}
                       href={item.redirect}
-                      className="block px-6 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors"
+                      className={cn(
+                        "block px-6 py-3 text-base font-medium transition-colors",
+                        isDark
+                          ? "text-gray-300 hover:bg-white/10 hover:text-white"
+                          : "text-gray-700 hover:bg-gray-50 hover:text-black"
+                      )}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.1 }}
@@ -128,6 +203,17 @@ const Navbar = () => {
                       {item.title}
                     </motion.a>
                   ))}
+                  <div className="px-6 py-3 flex items-center justify-between">
+                    <span
+                      className={cn(
+                        "text-sm font-medium",
+                        isDark ? "text-gray-400" : "text-gray-600"
+                      )}
+                    >
+                      Theme
+                    </span>
+                    <ThemeToggleButton className="size-10 p-2" />
+                  </div>
                 </nav>
               </div>
             </motion.div>
@@ -135,7 +221,7 @@ const Navbar = () => {
         )}
       </AnimatePresence>
     </>
-  )
+  );
 };
 
 export default Navbar;

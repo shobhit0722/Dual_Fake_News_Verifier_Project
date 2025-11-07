@@ -1,16 +1,16 @@
-"use client";
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+"use client"
 import Navbar from "@/components/Navbar";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-import { redirect } from "next/navigation";
+import { useTheme } from "next-themes";
+import Image from "next/image";
 
-function handleClickOnRoom () {
- redirect("/home")
-}
-
-const Hero = () => {
+export default function Hero() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -30,7 +30,6 @@ const Hero = () => {
     },
   };
 
-
   const imageVariants = {
     hover: {
       scale: 1.05,
@@ -40,18 +39,20 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative min-h-screen pt-32 pb-20">
+    <section className={cn(
+      "relative min-h-screen pt-32 pb-20 transition-colors duration-500",
+      isDark ? "bg-[#141414]" : "bg-gray-50"
+    )}>
       <div
-        className="absolute inset-0 -z-10"
+        className="absolute inset-0 z-10"
         style={{
           backgroundImage: `
-            linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px)
-            `,
+            linear-gradient(${isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.05)'} 1px, transparent 1px),
+            linear-gradient(90deg, ${isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.05)'} 1px, transparent 1px)
+          `,
           backgroundSize: "50px 50px",
         }}
       />
-
       <Navbar />
       <div className="container mx-auto px-6">
         <motion.div
@@ -61,7 +62,10 @@ const Hero = () => {
           animate="visible"
         >
           <motion.div
-            className="flex items-center justify-center gap-2 text-sm text-muted-foreground"
+            className={cn(
+              "flex items-center justify-center gap-2 text-sm transition-colors",
+              isDark ? "text-gray-400" : "text-gray-600"
+            )}
             variants={itemVariants}
           >
             <span className="font-semibold">Fake News</span>
@@ -70,21 +74,30 @@ const Hero = () => {
           </motion.div>
 
           <motion.p
-            className="text-sm tracking-wider text-muted-foreground lowercase"
+            className={cn(
+              "text-sm tracking-wider lowercase transition-colors",
+              isDark ? "text-gray-500" : "text-gray-500"
+            )}
             variants={itemVariants}
           >
             haaaaawwwwww
           </motion.p>
 
           <motion.h1
-            className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight"
+            className={cn(
+              "text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight transition-colors",
+              isDark ? "text-white" : "text-black"
+            )}
             variants={itemVariants}
           >
             Unlocking the Power of AI in Content Authenticity.
           </motion.h1>
 
           <motion.p
-            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
+            className={cn(
+              "text-lg md:text-xl max-w-2xl mx-auto leading-relaxed transition-colors",
+              isDark ? "text-gray-300" : "text-gray-600"
+            )}
             variants={itemVariants}
           >
             Unmask misinformation instantly with the worlds most transparent and
@@ -101,7 +114,7 @@ const Hero = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Button size="lg" className="rounded-full px-8" onClick={handleClickOnRoom}>
+              <Button size="lg" className="rounded-full">
                 Explore Research
               </Button>
             </motion.div>
@@ -109,7 +122,7 @@ const Hero = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Button variant="outline" size="lg" className="rounded-full px-8" onClick={handleClickOnRoom}>
+              <Button variant="outline" size="lg" className="rounded-full">
                 Explore ML-Verification
               </Button>
             </motion.div>
@@ -127,18 +140,20 @@ const Hero = () => {
             variants={imageVariants}
             style={{ perspective: 1000 }}
           >
-            <Image
-              src="/images/newspaper.jpg"
-              alt="3D Wireframe Infrastructure Visualization"
-              width={1000}
-              height={1000}
-              className="rounded-lg shadow-2xl"
+            <Image 
+              src='/images/newspaper.jpg' 
+              alt="Newspaper illustration "
+              width={1200}
+              height={600}
+              className={cn(
+                "rounded-lg shadow-2xl w-full h-auto transition-shadow duration-300 z-10",
+                isDark ? "shadow-black/50" : "shadow-black/20"
+              )}
+              priority
             />
           </motion.div>
         </motion.div>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

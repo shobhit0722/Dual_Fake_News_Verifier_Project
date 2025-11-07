@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { RootPageLayout } from "@/components/RootLayout";
+import { ThemeProvider } from 'next-themes'
 
 import localFont from 'next/font/local'
 
@@ -29,9 +30,11 @@ export default function RootLayout({
       <body
         className={`${spratFont.variable} ${spratFont.variable} ${spratFont.variable} antialiased`}
       >
-        <RootPageLayout>
-          {children}
-        </RootPageLayout>
+        <ThemeProvider>
+          <RootPageLayout>
+            {children}
+          </RootPageLayout>
+        </ThemeProvider>
 
       </body>
     </html>
