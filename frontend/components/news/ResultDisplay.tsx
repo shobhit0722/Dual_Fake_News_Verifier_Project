@@ -255,7 +255,7 @@ export default function ResultsDisplay({
           </TabsContent>
           
           <TabsContent value="ai" className="mt-8">
-            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent' : 'bg-linear-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent'}`}>
+            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent' : 'bg-gradient-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent'}`}>
               <div className="p-8">
                 <div className={`flex items-center space-x-4 mb-6`}>
                   <div className={`p-3 rounded-2xl ${isDarkMode ? 'bg-[#2b7efe]/10' : 'bg-[#2b7efe]/10'}`}>

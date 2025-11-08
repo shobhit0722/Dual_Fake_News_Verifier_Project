@@ -7,7 +7,7 @@ import {
   AnimatePresence,
 } from "framer-motion";
 import { useState } from "react";
-import { ThemeToggleButton } from "./skiper/ModeToogle";
+import { ThemeToggleButton } from "../skiper/ModeToogle";
 import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
 
@@ -23,11 +23,12 @@ const Navbar = () => {
   });
 
   const navItems = [
-    { title: "Prices", redirect: "/prices" },
-    { title: "Research", redirect: "/home" },
+    { title: "Prices", redirect: "/prices", description: "Subscription Page" },
+    { title: "Research", redirect: "/home", description: "Research Page" },
     {
       title: "Documentation",
       redirect: "https://github.com/pulkit777exe/haawww/blob/main/README.md",
+      description: "Docs Page"
     },
   ];
 
@@ -38,7 +39,7 @@ const Navbar = () => {
   return (
     <>
       <motion.header
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-4xl px-4 inset-shadow-sm"
+        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-4xl px-4"
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -84,6 +85,7 @@ const Navbar = () => {
                 <motion.a
                   key={item.title}
                   href={item.redirect}
+                  title={item.description}
                   className={cn(
                     "px-4 py-2 text-sm font-medium rounded-full transition-colors relative",
                     isDark
@@ -100,7 +102,7 @@ const Navbar = () => {
                   {item.title}
                 </motion.a>
               ))}
-              <motion.button className="flex items-center">
+              <motion.div className="flex items-center">
                 <span
                   className={cn(
                     "transition-colors",
@@ -112,7 +114,7 @@ const Navbar = () => {
                 <div>
                   <ThemeToggleButton />
                 </div>
-              </motion.button>
+              </motion.div>
             </nav>
 
             <motion.button
