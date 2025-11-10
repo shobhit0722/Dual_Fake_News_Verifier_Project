@@ -1,6 +1,6 @@
 import { ThemeClasses } from "@/hooks/useThemeClasses";
 import { getClassificationColor, getClassificationIcon, getClassificationText } from "@/lib/classification";
-import { NewsResponse } from "@/store/types";
+import { Classification, NewsResponse } from "@/store/types";
 import { useEffect } from "react";
 import { Card } from "../ui/card";
 import { Progress } from "@radix-ui/react-progress";
@@ -78,14 +78,14 @@ export default function ResultsDisplay({
         <div className="p-8 pb-6 text-center border-b border-gray-200 dark:border-gray-700">
           <div
             className={`inline-flex items-center space-x-3 ${getClassificationColor(
-              result.classification,
+              result.classification as Classification,
               isDarkMode
             )} px-8 py-4 rounded-2xl border-2 font-bold text-base shadow-md backdrop-blur-sm`}
           >
             <div className="w-6 h-6">
-              {getClassificationIcon(result.classification)}
+              {getClassificationIcon(result.classification as Classification)}
             </div>
-            <span>{getClassificationText(result.classification)}</span>
+            <span>{getClassificationText(result.classification as Classification)}</span>
           </div>
 
           {result.classification !== "RESEARCH" &&
@@ -255,7 +255,7 @@ export default function ResultsDisplay({
           </TabsContent>
           
           <TabsContent value="ai" className="mt-8">
-            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent' : 'bg-gradient-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent'}`}>
+            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent' : 'bg-linear-to-br from-[#2b7efe]/5 via-[#bc856e]/5 to-transparent'}`}>
               <div className="p-8">
                 <div className={`flex items-center space-x-4 mb-6`}>
                   <div className={`p-3 rounded-2xl ${isDarkMode ? 'bg-[#2b7efe]/10' : 'bg-[#2b7efe]/10'}`}>
@@ -283,7 +283,7 @@ export default function ResultsDisplay({
           </TabsContent>
           
           <TabsContent value="research" className="mt-8">
-            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent' : 'bg-gradient-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent'}`}>
+            <div className={`rounded-2xl border shadow-md transition-all ${themeClasses.card} ${isDarkMode ? 'bg-linear-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent' : 'bg-linear-to-br from-[#bc856e]/5 via-[#2b7efe]/5 to-transparent'}`}>
               <div className="p-8">
                 <div className="flex items-center space-x-4 mb-6">
                   <div className={`p-3 rounded-2xl ${isDarkMode ? 'bg-[#bc856e]/10' : 'bg-[#bc856e]/10'}`}>

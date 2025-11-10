@@ -86,3 +86,23 @@ export interface ErrorStreamResponse extends BaseStreamingResponse {
 export interface StreamingError extends ErrorStreamResponse {
   status?: number;
 };
+
+export type Classification = "RESEARCH" | "GENUINE" | "FAKE";
+
+export interface NewsResult {
+  id?: string;
+  title?: string;
+  url?: string;
+  source?: string;
+  publishedAt?: string;
+  classification: Classification;
+  confidence_score: number;
+  reasoning: string;
+  source_credibility: string;
+  content_analysis: string;
+  fact_checking: string;
+  ai_analysis?: string;
+  research_data?: string | ResearchData;
+  timestamp?: Date;
+  processing_time?: number;
+}
