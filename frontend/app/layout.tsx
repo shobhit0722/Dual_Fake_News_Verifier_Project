@@ -2,18 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { RootPageLayout } from "@/components/RootLayout";
 import { ThemeProvider } from 'next-themes'
+import { Inter } from 'next/font/google'
 
-import localFont from 'next/font/local'
-
-const spratFont = localFont({
-  src: [
-    {
-      path: './fonts/Sprat_Variable.ttf',
-    }
-  ],
-  variable: '--font-my-font',
+const interFont = Inter({ 
+  subsets: ['latin'], 
   display: 'swap',
-})
+  variable: '--font-inter'
+});
 
 export const metadata: Metadata = {
   title: "haawww",
@@ -27,15 +22,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${spratFont.variable} ${spratFont.variable} ${spratFont.variable} antialiased`}
-      >
+      <body className={`${interFont.variable} font-inter antialiased`}>
         <ThemeProvider>
           <RootPageLayout>
             {children}
           </RootPageLayout>
         </ThemeProvider>
-
       </body>
     </html>
   );
