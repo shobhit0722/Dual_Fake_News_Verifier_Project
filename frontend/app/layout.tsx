@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { RootPageLayout } from "@/components/RootLayout";
-import { ThemeProvider } from 'next-themes'
 import { Inter } from 'next/font/google'
 
 const interFont = Inter({ 
@@ -23,11 +22,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${interFont.variable} font-inter antialiased`}>
-        <ThemeProvider>
+
           <RootPageLayout>
             {children}
           </RootPageLayout>
-        </ThemeProvider>
+
       </body>
     </html>
   );

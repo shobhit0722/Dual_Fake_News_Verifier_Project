@@ -1,4 +1,5 @@
-"use client"
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
@@ -6,11 +7,17 @@ import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import Image from "next/image";
 import Navbar from "./Navbar";
+import { useRouter } from "next/navigation";
 
 export default function Hero() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  
+  const router = useRouter();
+
+  function handleHeroButtonsClick() {
+    router.push("/home");
+  }
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -39,22 +46,32 @@ export default function Hero() {
   };
 
   return (
-    <section className={cn(
-      "relative min-h-screen pt-32 pb-20 transition-colors duration-500",
-      isDark ? "bg-[#141414]" : "bg-gray-50"
-    )}>
+    <section
+      className={cn(
+        "relative min-h-screen pt-32 pb-20 transition-colors duration-500 overflow-hidden",
+        isDark ? "bg-[#141414]" : "bg-gray-50"
+      )}
+    >
       <div
-        className="absolute inset-0 z-10"
+        className="absolute inset-0 z-0 pointer-events-none"
         style={{
           backgroundImage: `
-            linear-gradient(${isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.05)'} 1px, transparent 1px),
-            linear-gradient(90deg, ${isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.05)'} 1px, transparent 1px)
+            linear-gradient(${
+              isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.05)"
+            } 1px, transparent 1px),
+            linear-gradient(90deg, ${
+              isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.05)"
+            } 1px, transparent 1px)
           `,
           backgroundSize: "50px 50px",
         }}
       />
-      <Navbar />
-      <div className="container mx-auto px-6">
+
+      <div className="relative z-30">
+        <Navbar />
+      </div>
+
+      <div className="container mx-auto px-6 relative z-10">
         <motion.div
           className="max-w-3xl mx-auto text-center space-y-8"
           variants={containerVariants}
@@ -100,37 +117,39 @@ export default function Hero() {
             )}
             variants={itemVariants}
           >
-            Unmask misinformation instantly with the worlds most transparent and
+            Unmask misinformation instantly with the world&apos;s most transparent and
             accurate detection platform. We leverage a sophisticated Dual
-            Verification approach that combines cutting-edge machine learning
-            with real-time fact-checking, exactly as requested.
+            Verification approach combining machine learning with real-time
+            fact-checking.
           </motion.p>
 
           <motion.div
             className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
             variants={itemVariants}
           >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Button size="lg" className="rounded-full">
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                size="lg"
+                className="rounded-full border border-white"
+                onClick={handleHeroButtonsClick}
+              >
                 Explore Research
               </Button>
             </motion.div>
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Button variant="outline" size="lg" className="rounded-full">
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button variant="outline" 
+                size="lg" 
+                className="rounded-full"
+                onClick={handleHeroButtonsClick}>
                 Explore ML-Verification
               </Button>
             </motion.div>
           </motion.div>
         </motion.div>
 
+        {/* 🖼️ Foreground Image */}
         <motion.div
-          className="relative mt-20 max-w-5xl mx-auto"
+          className="relative mt-20 max-w-5xl mx-auto z-20"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1 }}
@@ -140,13 +159,13 @@ export default function Hero() {
             variants={imageVariants}
             style={{ perspective: 1000 }}
           >
-            <Image 
-              src='/images/newspaper.jpg' 
-              alt="Newspaper illustration "
+            <Image
+              src="/images/newspaper.jpg"
+              alt="Newspaper illustration"
               width={1200}
               height={600}
               className={cn(
-                "rounded-lg shadow-2xl w-full h-auto transition-shadow duration-300 z-10",
+                "rounded-lg shadow-2xl w-full h-auto transition-shadow duration-300",
                 isDark ? "shadow-black/50" : "shadow-black/20"
               )}
               priority
