@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 import { AnalysisMode } from "@/store/types";
 import { ThemeClasses } from "@/hooks/useThemeClasses";
+import { Loading } from "../skiper/Loading";
 
 interface NewsFormProps {
   newsInput: string;
@@ -109,7 +110,7 @@ export default function NewsForm({
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                  {mode === 'quick' ? 'Analyzing...' : 'Researching...'}
+                  <Loading text={`${mode === 'quick' ? 'Analyzing...' : 'Researching...'}`} />
                 </>
               ) : (
                 <>
