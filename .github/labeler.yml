@@ -1,0 +1,51 @@
+# Path: .github/labeler.yml
+# Configuration for PR auto-labeling
+
+frontend:
+  - changed-files:
+    - any-glob-to-any-file: 'frontend/**/*'
+
+backend:
+  - changed-files:
+    - any-glob-to-any-file: 'ml-backend/**/*'
+
+documentation:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/*.md'
+      - 'docs/**/*'
+
+dependencies:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/package.json'
+      - '**/pnpm-lock.yaml'
+      - '**/requirements.txt'
+      - '**/pyproject.toml'
+      - '**/poetry.lock'
+
+ci/cd:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '.github/workflows/**/*'
+      - '.github/actions/**/*'
+      - '**/Dockerfile'
+      - '**/docker-compose.yml'
+
+tests:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/*.test.*'
+      - '**/*.spec.*'
+      - '**/tests/**/*'
+      - '**/test/**/*'
+      - '**/__tests__/**/*'
+
+config:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/*.config.js'
+      - '**/*.config.ts'
+      - '**/tsconfig.json'
+      - '**/.eslintrc.*'
+      - '**/.prettierrc.*'
