@@ -1,6 +1,6 @@
 import { ThemeClasses } from "@/hooks/useThemeClasses";
 import { NewsResponse } from "@/store/types";
-import { BookOpen, Clock, Loader2, Search } from "lucide-react";
+import { Clock, Loader2, Search } from "lucide-react";
 import { Badge } from "../../ui/badge";
 import { Progress } from "@radix-ui/react-progress";
 import ReactMarkdown from "react-markdown";
@@ -108,63 +108,68 @@ export function ResearchContent({
     );
   }
 
-  try {
-    const researchData = JSON.parse(researchContent);
-    
-    if (researchData.recencyAnalysis && researchData.research) {
-      return (
-        <div className="space-y-8" ref={contentRef}>
-          <div className={`rounded-2xl border p-6 shadow-sm ${isDarkMode ? 'bg-[#2b7efe]/5 border-[#2b7efe]/20' : 'bg-[#2b7efe]/5 border-[#2b7efe]/20'}`}>
-            <h4 className="text-lg font-bold mb-4 flex items-center space-x-3">
-              <Clock className="w-5 h-5 text-[#2b7efe]" />
-              <span>Temporal Analysis</span>
-              <Badge variant="secondary" className={
-                researchData.recencyAnalysis.recencyScore >= 80 ? 
-                  (isDarkMode ? "bg-green-500/20 text-green-400 font-bold" : "bg-green-100 text-green-800 font-bold") :
-                researchData.recencyAnalysis.recencyScore >= 50 ? 
-                  (isDarkMode ? "bg-yellow-500/20 text-yellow-400 font-bold" : "bg-yellow-100 text-yellow-800 font-bold") :
-                  (isDarkMode ? "bg-red-500/20 text-red-400 font-bold" : "bg-red-100 text-red-800 font-bold")
-              }>
-                {researchData.recencyAnalysis.newsType.toUpperCase()}
-              </Badge>
-            </h4>
-            <div className="grid gap-6">
-              <div>
-                <div className="font-semibold mb-2">Time References:</div>
-                <p className={`${themeClasses.textMuted} leading-relaxed`}>{researchData.recencyAnalysis.timeReferences}</p>
-              </div>
-              <div>
-                <div className="font-semibold mb-3">Relevance Score:</div>
-                <div className="flex items-center space-x-4">
-                  <Progress value={researchData.recencyAnalysis.recencyScore} className="flex-1 h-3 rounded-full" />
-                  <span className="font-bold text-lg min-w-[60px]">{researchData.recencyAnalysis.recencyScore}%</span>
+  // Only try to parse if content looks like JSON (starts with '{')
+  // This prevents errors during streaming when content is still being built
+  if (researchContent.trim().startsWith('{')) {
+    try {
+      const researchData = JSON.parse(researchContent);
+      
+      if (researchData.recencyAnalysis && researchData.research) {
+        return (
+          <div className="space-y-8" ref={contentRef}>
+            <div className={`rounded-2xl border p-6 shadow-sm ${isDarkMode ? 'bg-[#2b7efe]/5 border-[#2b7efe]/20' : 'bg-[#2b7efe]/5 border-[#2b7efe]/20'}`}>
+              <h4 className="text-lg font-bold mb-4 flex items-center space-x-3">
+                <Clock className="w-5 h-5 text-[#2b7efe]" />
+                <span>Temporal Analysis</span>
+                <Badge variant="secondary" className={
+                  researchData.recencyAnalysis.recencyScore >= 80 ? 
+                    (isDarkMode ? "bg-green-500/20 text-green-400 font-bold" : "bg-green-100 text-green-800 font-bold") :
+                  researchData.recencyAnalysis.recencyScore >= 50 ? 
+                    (isDarkMode ? "bg-yellow-500/20 text-yellow-400 font-bold" : "bg-yellow-100 text-yellow-800 font-bold") :
+                    (isDarkMode ? "bg-red-500/20 text-red-400 font-bold" : "bg-red-100 text-red-800 font-bold")
+                }>
+                  {researchData.recencyAnalysis.newsType.toUpperCase()}
+                </Badge>
+              </h4>
+              <div className="grid gap-6">
+                <div>
+                  <div className="font-semibold mb-2">Time References:</div>
+                  <p className={`${themeClasses.textMuted} leading-relaxed`}>{researchData.recencyAnalysis.timeReferences}</p>
+                </div>
+                <div>
+                  <div className="font-semibold mb-3">Relevance Score:</div>
+                  <div className="flex items-center space-x-4">
+                    <Progress value={researchData.recencyAnalysis.recencyScore} className="flex-1 h-3 rounded-full" />
+                    <span className="font-bold text-lg min-w-[60px]">{researchData.recencyAnalysis.recencyScore}%</span>
+                  </div>
+                </div>
+                <div>
+                  <div className="font-semibold mb-2">Time Relevance:</div>
+                  <p className={`${themeClasses.textMuted} leading-relaxed`}>{researchData.recencyAnalysis.timeRelevance}</p>
                 </div>
               </div>
-              <div>
-                <div className="font-semibold mb-2">Time Relevance:</div>
-                <p className={`${themeClasses.textMuted} leading-relaxed`}>{researchData.recencyAnalysis.timeRelevance}</p>
+            </div>
+
+            <div className={`p-6 rounded-2xl ${isDarkMode ? 'bg-[#1e1f1e]/50' : 'bg-white/50'} backdrop-blur-sm border ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+              <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {researchData.research}
+                </ReactMarkdown>
               </div>
             </div>
+            
+            {isAnalyzing && answer && (
+              <div className="text-center">
+                <span className="animate-pulse text-[#2b7efe] text-lg">|</span>
+              </div>
+            )}
           </div>
-
-          <div className={`p-6 rounded-2xl ${isDarkMode ? 'bg-[#1e1f1e]/50' : 'bg-white/50'} backdrop-blur-sm border ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-            <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {researchData.research}
-              </ReactMarkdown>
-            </div>
-          </div>
-          
-          {isAnalyzing && answer && (
-            <div className="text-center">
-              <span className="animate-pulse text-[#2b7efe] text-lg">|</span>
-            </div>
-          )}
-        </div>
-      );
+        );
+      }
+    } catch {
+      // Silently handle JSON parse errors during streaming
+      // Content will be displayed as markdown below
     }
-  } catch (e) {
-    console.error(e);
   }
 
   return (
