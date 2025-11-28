@@ -89,6 +89,7 @@ export function useNewsActions() {
         content_analysis: classificationData.content_analysis,
         fact_checking: classificationData.fact_checking,
         ai_analysis: "", // Will be populated by generateInsights
+        research_report: researchResult.research,
         research_data: researchResult.thoughts,
         timestamp: new Date(),
       };
@@ -136,6 +137,7 @@ export function useNewsActions() {
         content_analysis: "Detailed research analysis",
         fact_checking: "Comprehensive fact-checking performed",
         ai_analysis: "", // Will be populated by generateInsights
+        research_report: researchResult.research,
         research_data: researchResult.thoughts,
         timestamp: new Date(),
       };
