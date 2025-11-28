@@ -8,6 +8,7 @@ import {
 } from "@/store/slices/processingSlice";
 import { useCheckNews } from "@/hooks/useCheckNews";
 import { useResearchNewsWithAI } from "@/hooks/useResearchNews";
+import { useGenerateInsights } from "./useGenerateInsights";
 import { NewsResponse } from "@/store/types";
 
 export function useNewsActions() {
@@ -16,6 +17,7 @@ export function useNewsActions() {
   
   const { checkNews: checkNewsFunction } = useCheckNews();
   const { researchNewsWithAI } = useResearchNewsWithAI();
+  const { generateInsights } = useGenerateInsights();
 
   const performQuickAnalysis = useCallback(async () => {
     if (!newsInput.trim()) {
@@ -86,12 +88,17 @@ export function useNewsActions() {
         source_credibility: classificationData.source_credibility,
         content_analysis: classificationData.content_analysis,
         fact_checking: classificationData.fact_checking,
-        ai_analysis: researchResult.research,
+        ai_analysis: "", // Will be populated by generateInsights
         research_data: researchResult.thoughts,
         timestamp: new Date(),
       };
 
       dispatch(setResult(result));
+      
+      // Chain AI Insights generation
+      if (researchResult.research && researchResult.research !== "Research data unavailable") {
+        await generateInsights(researchResult.research);
+      }
     } catch (err) {
       console.error("Deep analysis error:", err);
       const errorMessage = err instanceof Error ? err.message : "Deep analysis failed. Please try again.";
@@ -103,7 +110,7 @@ export function useNewsActions() {
       dispatch(setAnalyzing(false));
       dispatch(setCompleted(true));
     }
-  }, [newsInput, newsSource, dispatch, checkNewsFunction, researchNewsWithAI]);
+  }, [newsInput, newsSource, dispatch, checkNewsFunction, researchNewsWithAI, generateInsights]);
 
   const performResearchOnly = useCallback(async () => {
     if (!newsInput.trim()) {
@@ -128,12 +135,17 @@ export function useNewsActions() {
         source_credibility: "Research in progress",
         content_analysis: "Detailed research analysis",
         fact_checking: "Comprehensive fact-checking performed",
-        ai_analysis: researchResult.research,
+        ai_analysis: "", // Will be populated by generateInsights
         research_data: researchResult.thoughts,
         timestamp: new Date(),
       };
 
       dispatch(setResult(result));
+      
+      // Chain AI Insights generation
+      if (researchResult.research) {
+        await generateInsights(researchResult.research);
+      }
     } catch (err) {
       console.error("Research error:", err);
       const errorMessage = err instanceof Error ? err.message : "Research failed. Please try again.";
@@ -145,7 +157,7 @@ export function useNewsActions() {
       dispatch(setAnalyzing(false));
       dispatch(setCompleted(true));
     }
-  }, [newsInput, newsSource, dispatch, researchNewsWithAI]);
+  }, [newsInput, newsSource, dispatch, researchNewsWithAI, generateInsights]);
 
   const handleAnalyze = useCallback(async () => {
     if (mode === 'quick') {

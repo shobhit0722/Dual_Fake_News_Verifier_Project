@@ -99,7 +99,7 @@ export function useResearchNewsWithAI() {
         source_credibility: source || "Not specified",
         content_analysis: "Detailed research analysis",
         fact_checking: "Comprehensive fact-checking performed",
-        ai_analysis: finalResearch,
+        ai_analysis: "", // Will be populated by generateInsights
         research_data: finalThoughts,
         timestamp: new Date(),
       };
