@@ -17,6 +17,7 @@ export interface NewsResponse {
   content_analysis: string;
   fact_checking: string;
   ai_analysis?: string;
+  research_report?: string;
   research_data?: string | ResearchData;
   timestamp?: Date;
   processing_time?: number;
@@ -102,6 +103,7 @@ export interface NewsResult {
   content_analysis: string;
   fact_checking: string;
   ai_analysis?: string;
+  research_report?: string;
   research_data?: string | ResearchData;
   timestamp?: Date;
   processing_time?: number;

@@ -41,6 +41,11 @@ const newsSlice = createSlice({
       state.newsInput = "";
       state.newsSource = "";
     },
+    setAiAnalysis(state, action: PayloadAction<string>) {
+      if (state.result) {
+        state.result.ai_analysis = action.payload;
+      }
+    },
   },
 });
 
@@ -51,6 +56,7 @@ export const {
   setResult,
   setAnalyzing,
   resetNewsState,
+  setAiAnalysis,
 } = newsSlice.actions;
 
 export default newsSlice.reducer;

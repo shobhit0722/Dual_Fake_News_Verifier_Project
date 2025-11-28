@@ -8,10 +8,9 @@ import requests
 
 app = FastAPI(title="News Authenticity Classifier", version="1.0.0")
 
-# Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],
+    allow_origins=["https://haawww.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,7 +34,6 @@ def analyze_source_credibility(source: str) -> tuple[str, float]:
     if not source:
         return "Unknown source", 0.5
     
-    # List of trusted news sources
     trusted_sources = [
         "bbc", "cnn", "reuters", "ap", "npr", "pbs", "abc", "cbs", "nbc",
         "washington post", "new york times", "wall street journal", "usa today",
@@ -43,7 +41,6 @@ def analyze_source_credibility(source: str) -> tuple[str, float]:
         "national public radio", "public broadcasting service"
     ]
     
-    # List of questionable sources
     questionable_sources = [
         "infowars", "breitbart", "daily stormer", "natural news", "health impact news",
         "conspiracy", "truth", "real news", "alternative media"
@@ -77,11 +74,9 @@ def analyze_content(text: str) -> tuple[str, float]:
     for word in sensational_words:
         sensational_count += text_lower.count(word)
     
-    # Check for excessive punctuation
     exclamation_count = text.count('!')
     caps_count = sum(1 for c in text if c.isupper())
     
-    # Check for urgency indicators
     urgency_words = ["urgent", "breaking", "just in", "developing", "exclusive"]
     urgency_count = sum(text_lower.count(word) for word in urgency_words)
     
@@ -101,7 +96,6 @@ def analyze_content(text: str) -> tuple[str, float]:
 
 def fact_check_claims(text: str) -> tuple[str, float]:
     """Basic fact-checking of common claims"""
-    # Common fake news patterns
     fake_patterns = [
         r"cure.*cancer.*available.*next.*month",
         r"government.*hiding.*truth",
@@ -124,7 +118,6 @@ def fact_check_claims(text: str) -> tuple[str, float]:
         if re.search(pattern, text_lower):
             fake_score += 0.25
     
-    # Check for specific fake news indicators
     fake_indicators = [
         "clickbait", "viral", "trending", "share this", "forward this",
         "everyone is talking about", "you won't believe", "this will shock you"
