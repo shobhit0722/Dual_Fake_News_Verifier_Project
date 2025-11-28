@@ -68,26 +68,32 @@ export default function ResultsDisplay({
 
       <div className="p-8">
         <Tabs defaultValue="analysis" className={`w-full ${themeClasses.textMuted}`}>
-          <TabsList className={`grid w-full grid-cols-3 rounded-2xl p-1 shadow-inner ${themeClasses.card} ${isDarkMode ? 'bg-[#1e1f1e]' : 'bg-[#f8f8f9]'}`}>
+          <TabsList className={`grid w-full grid-cols-3 rounded-xl p-1.5 ${isDarkMode ? 'bg-[#1c1c1c]' : 'bg-gray-100/80'}`}>
             <TabsTrigger
               value="analysis"
-              className="flex justify-center items-center py-2 rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
+              className="flex justify-center items-center py-2.5 rounded-lg font-medium transition-all duration-200 
+                data-[state=active]:bg-white data-[state=active]:text-black data-[state=active]:shadow-sm
+                text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             >
-              <Info className="w-8 h-8 mr-2" />
+              <Info className="w-4 h-4 mr-2" />
               <div>Analysis</div>
             </TabsTrigger>
             <TabsTrigger
               value="ai"
-              className="flex justify-center items-center py-2 rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
+              className="flex justify-center items-center py-2.5 rounded-lg font-medium transition-all duration-200 
+                data-[state=active]:bg-white data-[state=active]:text-black data-[state=active]:shadow-sm
+                text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             >
-              <Brain className="w-8 h-8 mr-2" />
+              <Brain className="w-4 h-4 mr-2" />
               AI Insights
             </TabsTrigger>
             <TabsTrigger
               value="research"
-              className="flex justify-center items-center py-2 rounded-xl font-semibold transition-all duration-200 data-[state=active]:shadow-md data-[state=active]:bg-white dark:data-[state=active]:bg-[#141414]"
+              className="flex justify-center items-center py-2.5 rounded-lg font-medium transition-all duration-200 
+                data-[state=active]:bg-white data-[state=active]:text-black data-[state=active]:shadow-sm
+                text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             >
-              <BookOpen className="w-8 h-8 mr-2" />
+              <BookOpen className="w-4 h-4 mr-2" />
               Research
             </TabsTrigger>
           </TabsList>
