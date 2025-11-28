@@ -100,6 +100,7 @@ export function useResearchNewsWithAI() {
         content_analysis: "Detailed research analysis",
         fact_checking: "Comprehensive fact-checking performed",
         ai_analysis: "", // Will be populated by generateInsights
+        research_report: finalResearch,
         research_data: finalThoughts,
         timestamp: new Date(),
       };

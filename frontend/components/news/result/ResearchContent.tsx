@@ -86,12 +86,8 @@ export function ResearchContent({
     );
   }
 
-  const researchContent = answer || 
-    (typeof result?.research_data === 'string' 
-      ? result.research_data 
-      : result?.research_data 
-      ? JSON.stringify(result.research_data, null, 2)
-      : null);
+  // Use streaming answer if analyzing, otherwise fall back to stored research report
+  const researchContent = isAnalyzing ? answer : (typeof result?.research_report === 'string' ? result.research_report : '');
 
   if (!researchContent) {
     return (

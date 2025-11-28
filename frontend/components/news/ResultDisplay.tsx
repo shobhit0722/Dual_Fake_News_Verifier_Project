@@ -171,9 +171,21 @@ export default function ResultsDisplay({
                 <div className={`p-6 rounded-2xl ${isDarkMode ? 'bg-[#1e1f1e]/50' : 'bg-white/50'} backdrop-blur-sm border ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
                   <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
                     <div className={`${themeClasses.textSecondary} leading-relaxed`}>
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {result?.ai_analysis || "No AI analysis available yet. Run an analysis to see AI insights."}
-                      </ReactMarkdown>
+                      {isAnalyzing && !result?.ai_analysis ? (
+                        <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                          <div className="relative">
+                            <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full animate-pulse"></div>
+                            <Brain className="w-12 h-12 text-[#2b7efe] animate-pulse relative z-10" />
+                          </div>
+                          <p className="text-sm font-medium animate-pulse text-[#2b7efe]">
+                            Analyzing research patterns...
+                          </p>
+                        </div>
+                      ) : (
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {result?.ai_analysis || "No AI analysis available yet. Run an analysis to see AI insights."}
+                        </ReactMarkdown>
+                      )}
                     </div>
                   </div>
                 </div>
