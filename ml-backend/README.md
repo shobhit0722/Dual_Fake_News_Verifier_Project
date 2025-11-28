@@ -11,6 +11,9 @@ This is a FastAPI-based backend service that analyzes news articles and classifi
 - **Confidence Scoring**: Provides a percentage-based confidence score
 - **Detailed Reasoning**: Explains why a classification was made
 
+## Datasets to train the ai model 
+[Dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset)
+
 ## Installation
 
 1. Create a virtual environment (recommended):
