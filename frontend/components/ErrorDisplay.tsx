@@ -37,7 +37,7 @@ export default function ErrorDisplay({ error, themeClasses }: ErrorDisplayProps)
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <AlertDescription className="text-red-500">{error}</AlertDescription>
+          <AlertDescription className="text-red-500 px-8">{error}</AlertDescription>
         </motion.div>
       </Alert>
     </motion.div>
