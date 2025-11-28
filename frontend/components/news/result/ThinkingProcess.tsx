@@ -1,7 +1,6 @@
 import { ThemeClasses } from "@/hooks/useThemeClasses";
 import { Brain, CheckCircle, ChevronDown, Loader2 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { SmoothMarkdown } from "./SmoothMarkdown";
 
 interface ThinkingProcessProps {
   thoughts: string;
@@ -56,11 +55,10 @@ export function ThinkingProcess({
         {isExpanded && (
           <div className="px-6 pb-6">
             <div className={`p-6 rounded-2xl border ${isDarkMode ? 'bg-yellow-500/5 border-yellow-500/20' : 'bg-yellow-50 border-yellow-200'}`}>
+
               {thoughts ? (
                 <div className={`text-sm ${themeClasses.textSecondary} whitespace-pre-wrap font-mono leading-relaxed`}>
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {thoughts}
-                  </ReactMarkdown>
+                  <SmoothMarkdown content={thoughts} isAnalyzing={isAnalyzing} />
                   {isAnalyzing && <span className="animate-pulse text-yellow-500">|</span>}
                 </div>
               ) : (

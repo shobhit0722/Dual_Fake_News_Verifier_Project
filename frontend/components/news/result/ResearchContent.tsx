@@ -3,9 +3,8 @@ import { NewsResponse } from "@/store/types";
 import { Clock, Loader2, Search } from "lucide-react";
 import { Badge } from "../../ui/badge";
 import { Progress } from "@radix-ui/react-progress";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { useEffect, useRef, useState } from "react";
+import { SmoothMarkdown } from "./SmoothMarkdown";
 
 interface ResearchContentProps {
   result: NewsResponse | null;
@@ -108,8 +107,6 @@ export function ResearchContent({
     );
   }
 
-  // Only try to parse if content looks like JSON (starts with '{')
-  // This prevents errors during streaming when content is still being built
   if (researchContent.trim().startsWith('{')) {
     try {
       const researchData = JSON.parse(researchContent);
@@ -152,9 +149,7 @@ export function ResearchContent({
 
             <div className={`p-6 rounded-2xl ${isDarkMode ? 'bg-[#1e1f1e]/50' : 'bg-white/50'} backdrop-blur-sm border ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
               <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {researchData.research}
-                </ReactMarkdown>
+                <SmoothMarkdown content={researchData.research} isAnalyzing={isAnalyzing} />
               </div>
             </div>
             
@@ -177,9 +172,7 @@ export function ResearchContent({
       <div className={`p-6 rounded-2xl ${isDarkMode ? 'bg-[#1e1f1e]/50' : 'bg-white/50'} backdrop-blur-sm border ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
         <div className={`prose prose-sm max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
           <div className={`${themeClasses.textSecondary} leading-relaxed`}>
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {researchContent}
-            </ReactMarkdown>
+            <SmoothMarkdown content={researchContent} isAnalyzing={isAnalyzing} />
           </div>
         </div>
       </div>
