@@ -7,7 +7,11 @@ import os
 
 app = FastAPI(title="News Authenticity Classifier", version="1.0.0")
 frontend_url = os.getenv("FRONTEND_URL")
-origins = [frontend_url, "https://haawww.vercel.app"]
+origins = [
+    frontend_url,
+    "https://haawww.vercel.app",
+    "http://localhost:3000"
+]
 
 app.add_middleware(
     CORSMiddleware,
@@ -246,3 +250,7 @@ async def validate_news(news: NewsRequest):
         "explanation": "The article matches credible sources."
     }
     return result
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8000)
