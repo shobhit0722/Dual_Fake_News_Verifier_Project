@@ -9,12 +9,16 @@ from dotenv import load_dotenv
 load_dotenv(".env") 
 
 app = FastAPI(title="News Authenticity Classifier", version="1.0.0")
+
 frontend_url = os.getenv("FRONTEND_URL")
-print(frontend_url)
+
 origins = [
-    frontend_url,
-    "http://localhost:3000"
+    "https://haawww.vercel.app",  # production frontend
+    "http://localhost:3000",      # local development
 ]
+
+if frontend_url and frontend_url not in origins:
+    origins.append(frontend_url)
 
 app.add_middleware(
     CORSMiddleware,
