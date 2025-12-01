@@ -4,9 +4,13 @@ from pydantic import BaseModel
 from typing import Optional
 import re
 import os
+from dotenv import load_dotenv
+
+load_dotenv(".env") 
 
 app = FastAPI(title="News Authenticity Classifier", version="1.0.0")
 frontend_url = os.getenv("FRONTEND_URL")
+print(frontend_url)
 origins = [
     frontend_url,
     "http://localhost:3000"
@@ -252,4 +256,4 @@ async def validate_news(news: NewsRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="haawww.vercel.app", port=8000)
+    uvicorn.run(app, host="localhost", port=8000)
