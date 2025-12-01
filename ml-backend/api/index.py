@@ -253,4 +253,4 @@ async def validate_news(news: NewsRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="haawww.vercel.app", port=8000)
