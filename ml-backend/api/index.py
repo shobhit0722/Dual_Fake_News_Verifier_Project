@@ -6,7 +6,7 @@ import re
 import os
 
 app = FastAPI(title="News Authenticity Classifier", version="1.0.0")
-frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")
+frontend_url = os.getenv("FRONTEND_URL")
 origins = [frontend_url, "https://haawww.vercel.app"]
 
 app.add_middleware(
