@@ -15,5 +15,6 @@
       "dest": "api/index.py"
     }
   ],
+  "buildCommand": "echo 'No build step required for Python serverless functions'",
   "installCommand": "pip install -r requirements.txt"
 }
