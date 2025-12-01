@@ -9,7 +9,6 @@ app = FastAPI(title="News Authenticity Classifier", version="1.0.0")
 frontend_url = os.getenv("FRONTEND_URL")
 origins = [
     frontend_url,
-    "https://haawww.vercel.app",
     "http://localhost:3000"
 ]
 
