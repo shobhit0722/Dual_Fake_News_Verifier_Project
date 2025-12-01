@@ -39,7 +39,7 @@ export function useCheckNews() {
       console.error("Classification error:", error);
       
       if (error instanceof TypeError && error.message.includes('fetch')) {
-        throw new Error("Classification service is unreachable");
+        throw new Error("Backend is down");
       }
       
       throw error instanceof Error ? error : new Error("Classification service error");
