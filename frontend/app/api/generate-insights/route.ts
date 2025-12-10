@@ -24,6 +24,7 @@ function createInsightsPrompt(researchContent: string): string {
     2. Verification of core claims
     3. Hidden context or implications
     4. Final verdict on authenticity
+    5. If there are any biases then do tell the user
     
     Format the output as clean Markdown. Do not include "thinking" or "reasoning" sections, just the final insights.
     `.trim();
