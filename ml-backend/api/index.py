@@ -1,7 +1,24 @@
+"""
+Enhanced News Authenticity Classifier API v1.2
+
+Major improvements over v1.0:
+- Added research-based credibility database with 50+ sources
+- Implemented advanced linguistic pattern analysis (emotional language, conspiracy detection)
+- Added URL/domain credibility analysis with typosquatting detection
+- Enhanced fact-checking with medical/political misinformation patterns
+- Improved writing quality metrics (sentence analysis, capitalization, repetition)
+- Added comprehensive red flags and credibility signals
+- Implemented 3-tier classification (GENUINE/UNCERTAIN/FAKE)
+- Added detailed analysis breakdown with component scores
+- New /sources endpoint for transparency
+
+Based on fake news detection research and real-world misinformation patterns.
+"""
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 import re
 import os
 from dotenv import load_dotenv
@@ -11,7 +28,7 @@ from collections import Counter
 
 load_dotenv(".env") 
 
-app = FastAPI(title="News Authenticity Classifier", version="2.0.0")
+app = FastAPI(title="News Authenticity Classifier", version="1.2")
 
 frontend_url = os.getenv("FRONTEND_URL")
 
@@ -41,7 +58,7 @@ class NewsResponse(BaseModel):
     classification: str
     confidence_score: float
     reasoning: str
-    detailed_analysis: Dict[str, any]
+    detailed_analysis: Dict[str, Any]
     red_flags: List[str]
     credibility_signals: List[str]
 
@@ -485,7 +502,7 @@ def classify_news(text: str, headline: str = "", source: str = "", url: str = ""
 @app.get("/")
 async def root():
     return {
-        "message": "Enhanced News Authenticity Classifier API v1.1",
+        "message": "Enhanced News Authenticity Classifier API v2.0",
         "features": [
             "Advanced linguistic pattern analysis",
             "Credibility database with 100+ sources",

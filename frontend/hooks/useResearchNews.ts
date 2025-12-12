@@ -102,7 +102,6 @@ export function useResearchNewsWithAI() {
         ai_analysis: "", // Will be populated by generateInsights
         research_report: finalResearch,
         research_data: finalThoughts,
-        timestamp: new Date(),
       };
       dispatch(setResult(newsResult));
       return {

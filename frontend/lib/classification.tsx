@@ -10,7 +10,10 @@ type ClassificationConfig = {
   text: string;
 };
 
-const classificationMap: Record<NewsResult["classification"], ClassificationConfig> = {
+const classificationMap: Record<
+  NewsResult["classification"],
+  ClassificationConfig
+> = {
   RESEARCH: {
     light: "bg-blue-50 text-blue-600 border-blue-200",
     dark: "bg-blue-500/10 text-blue-400 border-blue-500/20",
@@ -34,16 +37,26 @@ const classificationMap: Record<NewsResult["classification"], ClassificationConf
 export const getClassificationColor = (
   classification: NewsResult["classification"],
   isDark: boolean
-): string => classificationMap[classification][isDark ? "dark" : "light"];
+): string => {
+  const config =
+    classificationMap[classification] || classificationMap["RESEARCH"];
+  return config[isDark ? "dark" : "light"];
+};
 
 export const getClassificationIcon = (
   classification: NewsResult["classification"],
   className: string = "w-4 h-4"
 ): React.ReactElement => {
-  const IconComponent = classificationMap[classification].iconComponent;
+  const config =
+    classificationMap[classification] || classificationMap["RESEARCH"];
+  const IconComponent = config.iconComponent;
   return <IconComponent className={className} />;
 };
 
 export const getClassificationText = (
   classification: NewsResult["classification"]
-): string => classificationMap[classification].text;
+): string => {
+  const config =
+    classificationMap[classification] || classificationMap["RESEARCH"];
+  return config.text;
+};

@@ -19,7 +19,6 @@ export interface NewsResponse {
   ai_analysis?: string;
   research_report?: string;
   research_data?: string | ResearchData;
-  timestamp?: Date;
   processing_time?: number;
 }
 
@@ -105,6 +104,5 @@ export interface NewsResult {
   ai_analysis?: string;
   research_report?: string;
   research_data?: string | ResearchData;
-  timestamp?: Date;
   processing_time?: number;
 }

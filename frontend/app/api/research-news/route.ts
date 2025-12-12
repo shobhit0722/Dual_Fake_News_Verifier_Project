@@ -41,14 +41,12 @@ export async function POST(request: NextRequest) {
 
     if (
       !news_snippet ||
-      typeof news_snippet !== "string" ||
-      !source ||
-      typeof source !== "string"
+      typeof news_snippet !== "string"
     ) {
       return Response.json(
         {
           error:
-            "Invalid request: news_snippet and source is required and must be a string",
+            "Invalid request: news_snippet is required and must be a string",
         },
         { status: 400 }
       );
