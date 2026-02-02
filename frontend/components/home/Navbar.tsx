@@ -182,7 +182,7 @@ const Navbar = () => {
                 className={cn(
                   "backdrop-blur-md rounded-2xl shadow-xl border overflow-hidden",
                   isDark
-                    ? "bg-slate-800/95 border-white/10 shadow-black/20"
+                    ? "bg-white/5 border-white/10 shadow-black/20"
                     : "bg-white/95 border-gray-200/50"
                 )}
               >
@@ -194,7 +194,7 @@ const Navbar = () => {
                       className={cn(
                         "block px-6 py-3 text-base font-medium transition-colors",
                         isDark
-                          ? "text-gray-300 hover:bg-white/10 hover:text-white"
+                          ? "text-gray-300 hover:bg-gray-700 hover:text-white"
                           : "text-gray-700 hover:bg-gray-50 hover:text-black"
                       )}
                       initial={{ opacity: 0, x: -20 }}
